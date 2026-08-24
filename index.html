@@ -33,12 +33,13 @@
     align-items:center;
     padding:28px 16px 60px;
   }
-  .wrap{ width:100%; max-width:820px; }
+  .wrap{ width:100%; max-width:860px; }
   header{ text-align:center; margin-bottom:18px; }
   header h1{
     margin:0 0 4px;
     font-size:1.7rem;
     letter-spacing:0.2px;
+    text-wrap:balance;
     background:linear-gradient(90deg, var(--accent), var(--accent2));
     -webkit-background-clip:text;
     background-clip:text;
@@ -77,6 +78,10 @@
     font-size:0.85rem;
     outline:none;
   }
+  summary:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
   .filter-grid{
     display:grid;
     grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
@@ -93,6 +98,80 @@
   }
   .filter-grid input{ accent-color: var(--accent); width:16px; height:16px; }
 
+  .diff-label{
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    margin-top:16px;
+    display:block;
+  }
+  .diff-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .diff-btn{
+    font-family:inherit;
+    padding:7px 15px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--muted);
+    font-size:0.82rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .diff-btn:hover{ border-color:var(--accent); }
+  .diff-btn.selected[data-diff="easy"]{ background:rgba(90,209,168,0.18); border-color:var(--good); color:var(--good); }
+  .diff-btn.selected[data-diff="medium"]{ background:rgba(255,180,84,0.18); border-color:var(--warn); color:var(--warn); }
+  .diff-btn.selected[data-diff="hard"]{ background:rgba(255,107,129,0.18); border-color:var(--danger); color:var(--danger); }
+  .diff-btn.selected[data-diff="mixed"]{ background:rgba(124,157,255,0.18); border-color:var(--accent); color:var(--accent); }
+
+  .settings-row{
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px solid var(--border);
+  }
+  .settings-row label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.88rem;
+    color:var(--text);
+    cursor:pointer;
+  }
+  .settings-row input{ accent-color: var(--accent2); width:16px; height:16px; }
+  .settings-row .hint-text{ color:var(--muted); font-size:0.76rem; margin:4px 0 0 24px; }
+
+  .mode-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .mode-tab{
+    flex:1;
+    font-family:inherit;
+    padding:12px 16px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--muted);
+    font-weight:700;
+    font-size:0.95rem;
+    cursor:pointer;
+    text-align:center;
+    transition:background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .mode-tab:hover{ border-color:var(--accent); }
+  .mode-tab.active{
+    background:linear-gradient(135deg, rgba(124,157,255,0.18), rgba(90,209,168,0.12));
+    color:var(--text);
+    border-color:var(--accent);
+  }
+
   .card{
     background:linear-gradient(180deg, var(--panel2), var(--panel));
     border:1px solid var(--border);
@@ -108,6 +187,7 @@
     flex-wrap:wrap;
     gap:8px;
   }
+  .badge-group{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .badge{
     display:inline-block;
     background:rgba(124,157,255,0.15);
@@ -119,6 +199,10 @@
     font-weight:600;
     letter-spacing:0.03em;
   }
+  .badge.easy{ background:rgba(90,209,168,0.15); color:var(--good); border-color:rgba(90,209,168,0.35); }
+  .badge.medium{ background:rgba(255,180,84,0.15); color:var(--warn); border-color:rgba(255,180,84,0.35); }
+  .badge.hard{ background:rgba(255,107,129,0.15); color:var(--danger); border-color:rgba(255,107,129,0.35); }
+  .badge.reviewing{ background:rgba(255,180,84,0.15); color:var(--warn); border-color:rgba(255,180,84,0.35); }
   .timer{
     font-variant-numeric:tabular-nums;
     color:var(--muted);
@@ -176,6 +260,69 @@
   }
   .answer-box .albl{ font-weight:700; color:var(--good); margin-right:6px; }
   @keyframes fadeIn{ from{opacity:0; transform:translateY(-3px);} to{opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){
+    .hint-box, .answer-box, .steps-panel{ animation:none; }
+  }
+
+  /* ---- step-by-step solution panel ---- */
+  .steps-panel{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    animation:fadeIn 0.25s ease;
+  }
+  .steps-panel .steps-title{
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    margin:2px 0 2px;
+  }
+  .step-item{
+    background:rgba(124,157,255,0.07);
+    border:1px solid rgba(124,157,255,0.28);
+    border-radius:10px;
+    padding:10px 14px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .step-num{
+    flex:0 0 auto;
+    background:var(--accent);
+    color:#0f1220;
+    font-weight:700;
+    font-size:0.75rem;
+    border-radius:999px;
+    width:22px;
+    height:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:2px;
+  }
+  .step-body{ flex:1 1 240px; display:flex; gap:14px; flex-wrap:wrap; }
+  .step-math{
+    flex:1 1 200px;
+    font-size:1.02rem;
+    color:var(--text);
+  }
+  .step-why{
+    flex:1 1 200px;
+    color:var(--muted);
+    font-size:0.84rem;
+    font-style:italic;
+    line-height:1.45;
+    border-left:2px solid var(--border);
+    padding-left:10px;
+  }
+  .step-final{
+    background:rgba(90,209,168,0.09);
+    border-color:rgba(90,209,168,0.35);
+  }
+  .step-final .step-num{ background:var(--good); }
 
   .controls{
     display:flex;
@@ -201,57 +348,323 @@
   button.primary{ background:var(--accent); border-color:var(--accent); color:#0f1220; }
   button.primary:hover{ background:#8fadff; }
   button.ghost{ background:transparent; }
+  button.small{ padding:6px 12px; font-size:0.78rem; }
+  button.missed.active{ background:rgba(255,180,84,0.16); border-color:var(--warn); color:var(--warn); }
+  button.steps-toggle{ background:rgba(90,209,168,0.12); border-color:var(--good); color:var(--good); }
+  button.steps-toggle:hover{ background:rgba(90,209,168,0.22); }
   .assess{ display:flex; gap:10px; margin-top:14px; }
   button.right{ background:rgba(90,209,168,0.15); border-color:var(--good); color:var(--good); }
   button.right:hover{ background:rgba(90,209,168,0.28); }
   button.wrong{ background:rgba(255,107,129,0.15); border-color:var(--danger); color:var(--danger); }
   button.wrong:hover{ background:rgba(255,107,129,0.28); }
 
+  /* ---- test setup ---- */
+  .test-intro{ color:var(--muted); font-size:0.85rem; margin:0 0 4px; line-height:1.5; }
+  .count-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .count-btn{
+    font-family:inherit;
+    padding:8px 18px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    font-weight:700;
+    cursor:pointer;
+  }
+  .count-btn:hover{ border-color:var(--accent); }
+  .count-btn.selected{ background:var(--accent); border-color:var(--accent); color:#0f1220; }
+
+  /* ---- test progress + results ---- */
+  .progress-wrap{ margin-bottom:14px; }
+  .progress-track{ height:8px; border-radius:999px; background:var(--panel); overflow:hidden; border:1px solid var(--border); }
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width 0.25s ease; }
+  .progress-text{ font-size:0.78rem; color:var(--muted); margin-top:6px; text-align:center; }
+
+  .results-score{ text-align:center; padding:6px 0 4px; }
+  .results-score .big{
+    font-size:2.6rem;
+    font-weight:800;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .results-score .sub{ color:var(--muted); font-size:0.9rem; margin-top:2px; }
+  .results-meta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 4px; }
+
+  .topic-breakdown{ margin:22px 0 4px; }
+  .topic-breakdown .section-title{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:10px; }
+  .topic-row{ display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:0.84rem; }
+  .topic-row .tname{ flex:0 0 190px; color:var(--text); }
+  .topic-row .tbar-track{ flex:1; height:8px; border-radius:999px; background:var(--panel); overflow:hidden; border:1px solid var(--border); }
+  .topic-row .tbar-fill{ height:100%; background:var(--accent2); }
+  .topic-row .tfrac{ flex:0 0 48px; text-align:right; color:var(--muted); font-weight:600; }
+
+  .review-list{ margin-top:22px; display:flex; flex-direction:column; gap:10px; }
+  .review-list .section-title{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:2px; }
+  .review-item{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+  .review-item.correct{ border-left:3px solid var(--good); }
+  .review-item.incorrect{ border-left:3px solid var(--danger); }
+  .review-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .review-mark{ font-weight:800; font-size:0.85rem; }
+  .review-mark.correct{ color:var(--good); }
+  .review-mark.incorrect{ color:var(--danger); }
+  .review-prompt{ margin:10px 0; font-size:1rem; line-height:1.5; }
+  .review-answer{ font-size:0.9rem; color:#bdf3dd; margin-bottom:10px; }
+  .review-answer .albl{ font-weight:700; color:var(--good); margin-right:6px; }
+  .review-steps-container{ margin-top:4px; }
+
+  .legend{
+    margin-top:16px;
+    font-size:0.76rem;
+    color:var(--muted);
+    line-height:1.7;
+  }
+  .legend kbd{
+    display:inline-block;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-bottom-width:2px;
+    border-radius:5px;
+    padding:1px 6px;
+    margin:0 1px;
+    font-family:inherit;
+    font-size:0.72rem;
+    color:var(--text);
+  }
+
+  details.history{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px 16px;
+    margin-top:18px;
+  }
+  details.history summary{
+    cursor:pointer;
+    color:var(--muted);
+    font-size:0.85rem;
+    outline:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .hist-actions{ display:flex; gap:8px; }
+  .hist-actions button{ padding:5px 10px; font-size:0.74rem; }
+  .hist-scroll{
+    margin-top:12px;
+    max-height:320px;
+    overflow-y:auto;
+    overflow-x:auto;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .hist-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 10px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:0.82rem;
+    min-width:420px;
+  }
+  .hist-mark{ font-weight:700; flex:none; text-align:center; font-variant-numeric:tabular-nums; }
+  .hist-mark.right{ color:var(--good); }
+  .hist-mark.wrong{ color:var(--danger); }
+  .hist-cat{ color:var(--muted); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap; flex:none; width:150px; overflow:hidden; text-overflow:ellipsis; }
+  .hist-prompt{ color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; min-width:0; }
+  .hist-time{ color:var(--muted); font-variant-numeric:tabular-nums; font-size:0.76rem; flex:none; }
+  .hist-ts{ color:var(--muted); font-variant-numeric:tabular-nums; font-size:0.72rem; flex:none; white-space:nowrap; }
+  .hist-empty{ color:var(--muted); font-size:0.85rem; padding:8px 2px; }
+
   footer{ margin-top:22px; text-align:center; color:var(--muted); font-size:0.78rem; }
+  footer .reset-link{ color:var(--muted); text-decoration:underline; cursor:pointer; background:none; border:none; font:inherit; padding:0; }
+  footer .reset-link:hover{ color:var(--danger); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Calc 1 Endless Drill</h1>
-    <p>An unlimited stream of Calc 1 problems, with progressive hints. Built for speed practice, flashcard-style.</p>
+    <p>Unlimited Calc 1 practice with Easy / Medium / Hard levels, progressive hints, optional step-by-step solutions, and a self-graded Practice Test mode.</p>
   </header>
 
-  <div class="statsbar">
-    <div class="stat"><div class="num" id="statSeen">0</div><div class="lbl">Seen</div></div>
-    <div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">Correct</div></div>
-    <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Streak</div></div>
-    <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak</div></div>
-    <div class="stat"><div class="num" id="statAvg">–</div><div class="lbl">Avg time</div></div>
-  </div>
-
   <details class="filters" open>
-    <summary>Topics included (uncheck any you want to skip)</summary>
+    <summary>Topics included (uncheck any you want to skip) — applies to both Drill and Test</summary>
     <div class="filter-grid" id="filterGrid"></div>
+
+    <span class="diff-label">Difficulty (Practice Drill)</span>
+    <div class="diff-row" id="drillDiffRow">
+      <button class="diff-btn" data-diff="easy">Easy</button>
+      <button class="diff-btn selected" data-diff="medium">Medium</button>
+      <button class="diff-btn" data-diff="hard">Hard</button>
+      <button class="diff-btn" data-diff="mixed">Mixed</button>
+    </div>
+
+    <div class="settings-row">
+      <label><input type="checkbox" id="autoStepsToggle"> Automatically show full step-by-step solution when I reveal the answer (Practice Drill)</label>
+      <div class="hint-text">Leave this off to keep steps fully optional — you'll still be able to reveal them any time with the "Show Steps" button.</div>
+    </div>
   </details>
 
-  <div class="card">
-    <div class="card-top">
-      <span class="badge" id="catBadge">Loading…</span>
-      <span class="timer" id="timerDisplay">0:00</span>
-    </div>
-    <div class="problem" id="problemText">Getting your first problem ready…</div>
-
-    <div class="hint-area" id="hintArea"></div>
-
-    <div class="controls">
-      <button class="primary" id="hintBtn">Show Hint (1/3)</button>
-      <button id="answerBtn">Show Answer</button>
-      <button class="ghost" id="skipBtn">Skip / New Problem</button>
-    </div>
-
-    <div class="assess" id="assessArea" style="display:none;">
-      <button class="right" id="rightBtn">✓ I got it right</button>
-      <button class="wrong" id="wrongBtn">✗ I missed it</button>
-    </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="modeDrillTab">Practice Drill</button>
+    <button class="mode-tab" id="modeTestTab">Practice Test</button>
   </div>
 
-  <footer>Stats reset when you reload the page — it's all in-memory, just for this session's practice run.</footer>
+  <!-- ================= DRILL MODE ================= -->
+  <div id="drillView">
+    <div class="statsbar">
+      <div class="stat"><div class="num" id="statSeen">0</div><div class="lbl">Seen</div></div>
+      <div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">Correct</div></div>
+      <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Streak</div></div>
+      <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak</div></div>
+      <div class="stat"><div class="num" id="statAvg">–</div><div class="lbl">Avg time</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="badge-group">
+          <span class="badge" id="catBadge">Loading…</span>
+          <span class="badge" id="drillDiffBadge">Medium</span>
+        </div>
+        <span class="timer" id="timerDisplay">0:00</span>
+      </div>
+      <div class="problem" id="problemText">Getting your first problem ready…</div>
+
+      <div class="hint-area" id="hintArea"></div>
+      <div id="stepsArea"></div>
+
+      <div class="controls">
+        <button class="primary" id="hintBtn">Show Hint (1/3)</button>
+        <button id="answerBtn">Show Answer</button>
+        <button class="steps-toggle" id="stepsBtn">Show Steps (optional)</button>
+        <button class="ghost" id="skipBtn">Skip / New Problem</button>
+        <button class="ghost missed" id="missedBtn" disabled>Missed Queue (0)</button>
+      </div>
+
+      <div class="assess" id="assessArea" style="display:none;">
+        <button class="right" id="rightBtn">✓ I got it right</button>
+        <button class="wrong" id="wrongBtn">✗ I missed it</button>
+      </div>
+      <div class="legend">
+        <kbd>H</kbd> hint &nbsp; <kbd>A</kbd> answer &nbsp; <kbd>V</kbd> steps &nbsp; <kbd>&larr;</kbd>/<kbd>X</kbd> mark missed &nbsp; <kbd>&rarr;</kbd>/<kbd>Y</kbd> mark correct &nbsp; <kbd>N</kbd>/<kbd>S</kbd> skip &nbsp; <kbd>M</kbd> missed queue
+      </div>
+    </div>
+
+    <details class="history" id="historyPanel">
+      <summary>
+        <span>Session history</span>
+        <span class="hist-actions">
+          <button type="button" id="clearHistoryBtn">Clear history</button>
+        </span>
+      </summary>
+      <div class="hist-scroll" id="historyList"></div>
+    </details>
+  </div>
+
+  <!-- ================= TEST MODE ================= -->
+  <div id="testView" style="display:none;">
+
+    <div class="card" id="testSetup">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;">Set up your practice test</h2>
+      <p class="test-intro">Uses the topics checked above. There are no hints during the test — you solve, reveal the answer, and grade yourself. You'll get a full score breakdown and step-by-step review when you finish.</p>
+
+      <span class="diff-label">Number of questions</span>
+      <div class="count-row" id="testCountRow">
+        <button class="count-btn" data-count="5">5</button>
+        <button class="count-btn selected" data-count="10">10</button>
+        <button class="count-btn" data-count="15">15</button>
+        <button class="count-btn" data-count="20">20</button>
+      </div>
+
+      <span class="diff-label">Difficulty</span>
+      <div class="diff-row" id="testDiffRow">
+        <button class="diff-btn" data-diff="easy">Easy</button>
+        <button class="diff-btn" data-diff="medium">Medium</button>
+        <button class="diff-btn" data-diff="hard">Hard</button>
+        <button class="diff-btn selected" data-diff="mixed">Mixed</button>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="startTestBtn">Start Test</button>
+      </div>
+
+      <div class="settings-row">
+        <span class="diff-label" style="margin-top:0;">Past tests</span>
+        <div class="hist-scroll" id="testHistoryList"></div>
+        <div class="hist-actions" style="margin-top:10px;">
+          <button type="button" id="clearTestHistoryBtn">Clear test history</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="testActive" style="display:none;">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="testProgressFill" style="width:0%"></div></div>
+        <div class="progress-text" id="testProgressText">Question 1 of 10</div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="badge" id="testCatBadge">—</span>
+            <span class="badge" id="testDiffBadge">—</span>
+          </div>
+          <span class="timer" id="testTimerDisplay">0:00</span>
+        </div>
+        <div class="problem" id="testProblemText"></div>
+        <div id="testAnswerArea"></div>
+
+        <div class="controls">
+          <button id="testRevealBtn">Reveal Answer</button>
+        </div>
+        <div class="assess" id="testAssessArea" style="display:none;">
+          <button class="right" id="testRightBtn">✓ I got it right</button>
+          <button class="wrong" id="testWrongBtn">✗ I missed it</button>
+        </div>
+        <div class="legend">
+          <kbd>A</kbd>/<kbd>R</kbd> reveal answer &nbsp; <kbd>&larr;</kbd>/<kbd>X</kbd> mark missed &nbsp; <kbd>&rarr;</kbd>/<kbd>Y</kbd> mark correct
+        </div>
+      </div>
+    </div>
+
+    <div id="testResults" style="display:none;">
+      <div class="card">
+        <div class="results-score">
+          <div class="big" id="resultsScoreBig">0/0</div>
+          <div class="sub" id="resultsScoreSub">0% correct</div>
+        </div>
+        <div class="results-meta" id="resultsMeta"></div>
+
+        <div class="topic-breakdown">
+          <div class="section-title">Score by topic</div>
+          <div id="resultsBreakdown"></div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="retakeTestBtn">Retake (New Questions)</button>
+          <button id="newTestBtn">New Test Setup</button>
+          <button class="ghost" id="backToDrillBtn">Back to Drill</button>
+        </div>
+
+        <div class="review-list">
+          <div class="section-title">Question review</div>
+          <div id="resultsReviewList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Stats, the missed-question queue, session history, and test history are saved to this browser automatically.
+    <button type="button" class="reset-link" id="resetAllBtn">Reset all saved progress</button>
+  </footer>
 </div>
 
 <script>
@@ -278,6 +691,11 @@ function formatLinear(a, b) {
   if (b !== 0) s += (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
   return s;
 }
+/* Difficulty-aware random pick: chooses the range tuple for the given tier, then rolls within it. */
+function diffRange(difficulty, easyR, medR, hardR) {
+  const r = difficulty === 'easy' ? easyR : difficulty === 'hard' ? hardR : medR;
+  return randInt(r[0], r[1]);
+}
 function randPoly(deg, coefRange = 6) {
   const terms = [];
   for (let p = deg; p >= 0; p--) {
@@ -303,12 +721,46 @@ function formatPoly(terms, v = 'x') {
   for (let i = 1; i < parts.length; i++) out += ` ${parts[i].sign} ${parts[i].text}`;
   return out;
 }
+/* Substitutes a numeric value in for x (kept symbolic, not yet evaluated) — used to show the "plug in" step. */
+function formatPolySubstituted(terms, cVal) {
+  const cStr = `(${cVal})`;
+  const parts = [];
+  terms.forEach(t => {
+    if (t.coef === 0) return;
+    const sign = t.coef < 0 ? '-' : '+';
+    const abscoef = Math.abs(t.coef);
+    const varStr = t.power === 0 ? '' : (t.power === 1 ? cStr : `${cStr}<sup>${t.power}</sup>`);
+    const coefStr = (abscoef === 1 && t.power !== 0) ? '' : `${abscoef}`;
+    parts.push({ sign, text: coefStr + varStr });
+  });
+  if (parts.length === 0) return '0';
+  let out = (parts[0].sign === '-' ? '-' : '') + parts[0].text;
+  for (let i = 1; i < parts.length; i++) out += ` ${parts[i].sign} ${parts[i].text}`;
+  return out;
+}
+/* Each term evaluated to a plain number (but not yet summed) — used right before the final add-up step. */
+function formatPolyEvaluatedTerms(terms, cVal) {
+  const parts = [];
+  terms.forEach(t => {
+    if (t.coef === 0) return;
+    const val = t.coef * Math.pow(cVal, t.power);
+    const sign = val < 0 ? '-' : '+';
+    parts.push({ sign, text: `${Math.abs(val)}` });
+  });
+  if (parts.length === 0) return '0';
+  let out = (parts[0].sign === '-' ? '-' : '') + parts[0].text;
+  for (let i = 1; i < parts.length; i++) out += ` ${parts[i].sign} ${parts[i].text}`;
+  return out;
+}
 function diffPolyTerms(terms) {
   return terms.filter(t => t.power !== 0).map(t => ({ coef: t.coef * t.power, power: t.power - 1 }));
 }
 function evalPoly(terms, x) { return terms.reduce((s, t) => s + t.coef * Math.pow(x, t.power), 0); }
 function integratePolyTerms(terms) {
   return terms.filter(t => t.coef !== 0).map(t => ({ num: t.coef, den: t.power + 1, power: t.power + 1 }));
+}
+function evalFracPoly(fracTerms, x) {
+  return fracTerms.reduce((s, t) => s + (t.num / t.den) * Math.pow(x, t.power), 0);
 }
 function formatFracPoly(fracTerms, v = 'x') {
   const parts = [];
@@ -327,12 +779,13 @@ function formatFracPoly(fracTerms, v = 'x') {
   return out;
 }
 
-/* basic function factor, used for product/quotient rule */
-function makeFactor() {
-  const kind = randChoice(['power', 'sin', 'cos', 'exp']);
+/* basic function factor, used for product/quotient rule — range widens with difficulty */
+function makeFactor(difficulty = 'medium') {
+  const kinds = difficulty === 'easy' ? ['power', 'sin', 'cos'] : ['power', 'sin', 'cos', 'exp'];
+  const kind = randChoice(kinds);
   if (kind === 'power') {
-    const n = randInt(1, 4);
-    const c = randInt(1, 5) * randChoice([1, -1]);
+    const n = diffRange(difficulty, [1, 2], [1, 4], [2, 6]);
+    const c = diffRange(difficulty, [1, 3], [1, 5], [1, 8]) * randChoice([1, -1]);
     const cAbs = Math.abs(c);
     const cSign = c < 0 ? '-' : '';
     const str = `${cSign}${cAbs === 1 ? '' : cAbs}${n === 1 ? 'x' : `x<sup>${n}</sup>`}`;
@@ -343,27 +796,29 @@ function makeFactor() {
     return { str, dstr };
   }
   if (kind === 'sin') {
-    const k = randInt(1, 4);
+    const k = diffRange(difficulty, [1, 2], [1, 4], [3, 7]);
     const str = k === 1 ? 'sin(x)' : `sin(${k}x)`;
     const dstr = k === 1 ? 'cos(x)' : `${k}cos(${k}x)`;
     return { str, dstr };
   }
   if (kind === 'cos') {
-    const k = randInt(1, 4);
+    const k = diffRange(difficulty, [1, 2], [1, 4], [3, 7]);
     const str = k === 1 ? 'cos(x)' : `cos(${k}x)`;
     const dstr = k === 1 ? '-sin(x)' : `-${k}sin(${k}x)`;
     return { str, dstr };
   }
-  const k = randInt(1, 3);
+  const k = diffRange(difficulty, [1, 2], [1, 3], [2, 5]);
   const str = k === 1 ? 'e<sup>x</sup>' : `e<sup>${k}x</sup>`;
   const dstr = k === 1 ? 'e<sup>x</sup>' : `${k}e<sup>${k}x</sup>`;
   return { str, dstr };
 }
 
 /* ============================ LIMITS ============================ */
-function genLimitDirect() {
-  const terms = randPoly(2, 5);
-  const c0 = randInt(-4, 4);
+function genLimitDirect(difficulty = 'medium') {
+  const deg = diffRange(difficulty, [1, 1], [2, 2], [2, 3]);
+  const coefRange = difficulty === 'easy' ? 4 : difficulty === 'hard' ? 8 : 5;
+  const terms = randPoly(deg, coefRange);
+  const c0 = diffRange(difficulty, [-3, 3], [-4, 4], [-6, 6]);
   const val = evalPoly(terms, c0);
   return {
     category: 'Limits',
@@ -373,12 +828,19 @@ function genLimitDirect() {
       'Since there is no division or discontinuity to worry about, direct substitution works here.',
       `Substitute x = ${c0} directly into the expression and simplify.`
     ],
+    steps: [
+      { math: `lim<sub>x&rarr;${c0}</sub> [ ${formatPoly(terms)} ]`, why: 'Polynomials are continuous at every real number, so we are allowed to evaluate this limit by direct substitution — no algebra tricks needed.' },
+      { math: `= ${formatPolySubstituted(terms, c0)}`, why: `Replace every x with ${c0}.` },
+      { math: `= ${formatPolyEvaluatedTerms(terms, c0)}`, why: 'Evaluate each power first, then multiply by its coefficient (order of operations).' },
+      { math: `= ${val}`, why: 'Add the resulting numbers together to get the final value of the limit.' }
+    ],
     answer: `${val}`
   };
 }
-function genLimitFactor() {
-  let r1 = randInt(-5, 5), r2 = randInt(-5, 5);
-  while (r2 === r1) r2 = randInt(-5, 5);
+function genLimitFactor(difficulty = 'medium') {
+  const range = difficulty === 'easy' ? 3 : difficulty === 'hard' ? 8 : 5;
+  let r1 = randInt(-range, range), r2 = randInt(-range, range);
+  while (r2 === r1) r2 = randInt(-range, range);
   const b = -(r1 + r2), c = r1 * r2;
   const numTerms = [{ coef: 1, power: 2 }, { coef: b, power: 1 }, { coef: c, power: 0 }];
   const ans = r1 - r2;
@@ -390,19 +852,38 @@ function genLimitFactor() {
       'Since it is 0/0, factor the numerator to find a factor in common with the denominator.',
       `The numerator factors as (${factorFmt(r1)})(${factorFmt(r2)}). Cancel the common factor (${factorFmt(r1)}), then substitute x = ${r1} into what remains.`
     ],
+    steps: [
+      { math: `lim<sub>x&rarr;${r1}</sub> [ (${formatPoly(numTerms)}) / (${factorFmt(r1)}) ]`, why: 'Always try direct substitution first — it is the fastest check.' },
+      { math: `Plugging in x = ${r1} gives 0/0`, why: 'Both the numerator and denominator equal 0 at this x-value. That is an indeterminate form, so direct substitution alone cannot answer the question — we need to simplify first.' },
+      { math: `${formatPoly(numTerms)} = (${factorFmt(r1)})(${factorFmt(r2)})`, why: 'Factor the quadratic numerator into two linear factors (their roots are the values that make it zero).' },
+      { math: `= (${factorFmt(r2)})`, why: `The factor (${factorFmt(r1)}) appears in both the numerator and denominator, so it cancels — this is valid because we only care about x near ${r1}, never exactly at it.` },
+      { math: `lim<sub>x&rarr;${r1}</sub> (${factorFmt(r2)}) = ${ans}`, why: `The remaining expression is a polynomial, so now substitute x = ${r1} directly.` }
+    ],
     answer: `${ans}`
   };
 }
-function genLimitInfinity() {
-  const n = randInt(1, 3), m = randInt(1, 3);
-  const a = randInt(1, 6) * randChoice([1, -1]);
-  const b = randInt(1, 6) * randChoice([1, -1]);
-  const numTerms = randPoly(n, 5); numTerms[0] = { coef: a, power: n };
-  const denTerms = randPoly(m, 5); denTerms[0] = { coef: b, power: m };
-  let answer;
-  if (n < m) answer = '0';
-  else if (n === m) answer = fracDisplay(a, b);
-  else answer = `${(a / b) > 0 ? '+' : '-'}&infin; (limit does not exist as a finite number)`;
+function genLimitInfinity(difficulty = 'medium') {
+  const degRange = difficulty === 'easy' ? [1, 2] : difficulty === 'hard' ? [2, 4] : [1, 3];
+  const n = randInt(degRange[0], degRange[1]), m = randInt(degRange[0], degRange[1]);
+  const coefRange = difficulty === 'easy' ? 4 : difficulty === 'hard' ? 9 : 6;
+  const a = randInt(1, coefRange) * randChoice([1, -1]);
+  const b = randInt(1, coefRange) * randChoice([1, -1]);
+  const numTerms = randPoly(n, coefRange); numTerms[0] = { coef: a, power: n };
+  const denTerms = randPoly(m, coefRange); denTerms[0] = { coef: b, power: m };
+  let answer, caseNote, caseMath;
+  if (n < m) {
+    answer = '0';
+    caseNote = `The denominator's degree (${m}) is larger than the numerator's degree (${n}), so after dividing, every surviving term still has x in the denominator and shrinks to 0.`;
+    caseMath = `Every remaining term &rarr; 0`;
+  } else if (n === m) {
+    answer = fracDisplay(a, b);
+    caseNote = 'The degrees match, so all the lower-power terms vanish and only the ratio of the leading coefficients survives.';
+    caseMath = `Remaining terms &rarr; ${fracDisplay(a, b)}`;
+  } else {
+    answer = `${(a / b) > 0 ? '+' : '-'}&infin; (limit does not exist as a finite number)`;
+    caseNote = `The numerator's degree (${n}) is larger than the denominator's degree (${m}), so the quotient grows without bound instead of settling on a finite number.`;
+    caseMath = `Remaining numerator terms &rarr; &plusmn;&infin;`;
+  }
   return {
     category: 'Limits',
     prompt: `Evaluate:<br>lim<sub>x&rarr;&infin;</sub> [ (${formatPoly(numTerms)}) / (${formatPoly(denTerms)}) ]`,
@@ -411,40 +892,64 @@ function genLimitInfinity() {
       'If the degrees are equal, the limit is the ratio of the leading coefficients. If the denominator has the larger degree, the limit is 0. If the numerator has the larger degree, the limit is infinite.',
       'Divide every term (top and bottom) by x raised to the highest power appearing in the denominator, then let x go to infinity.'
     ],
+    steps: [
+      { math: `lim<sub>x&rarr;&infin;</sub> [ (${formatPoly(numTerms)}) / (${formatPoly(denTerms)}) ]`, why: `Numerator degree = ${n}; denominator degree = ${m}. Comparing these two numbers tells us which case we're in.` },
+      { math: `Divide every term (top and bottom) by x<sup>${m}</sup>`, why: `Dividing by x raised to the denominator's highest power turns every term into something whose limit as x&rarr;&infin; is easy to read off (either a constant or 0).` },
+      { math: caseMath, why: caseNote },
+      { math: `= ${answer}`, why: 'That leftover value is the limit.' }
+    ],
     answer
   };
 }
-function genLimitTrig() {
+function genLimitTrig(difficulty = 'medium') {
   const type = randChoice(['sin', 'cos']);
-  const k = randInt(2, 6);
+  const kRange = difficulty === 'easy' ? [2, 3] : difficulty === 'hard' ? [3, 7] : [2, 6];
+  const k = randInt(kRange[0], kRange[1]);
+  const outerA = difficulty === 'hard' ? randInt(2, 4) : 1;
+  const outerStr = outerA === 1 ? '' : `${outerA}`;
   if (type === 'sin') {
+    const ans = outerA * k;
     return {
       category: 'Limits',
-      prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ sin(${k}x) / x ]`,
+      prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ ${outerStr}sin(${k}x) / x ]`,
       hints: [
         'Recall the special trig limit: lim(x&rarr;0) sin(x)/x = 1.',
-        `Rewrite sin(${k}x)/x so it has the form sin(${k}x)/(${k}x) — you'll need to account for a missing factor of ${k}.`,
-        `Multiply and divide by ${k}: ${k} &middot; [sin(${k}x)/(${k}x)]. As x&rarr;0, the bracketed part &rarr; 1.`
+        `Rewrite sin(${k}x)/x so it has the form sin(${k}x)/(${k}x) — you'll need to account for a missing factor of ${k}${outerA !== 1 ? `, plus the outer constant ${outerA}` : ''}.`,
+        `Multiply and divide by ${k}: ${outerA !== 1 ? `${outerA}&middot;` : ''}${k} &middot; [sin(${k}x)/(${k}x)]. As x&rarr;0, the bracketed part &rarr; 1.`
       ],
-      answer: `${k}`
+      steps: [
+        { math: `lim<sub>x&rarr;0</sub> [ ${outerStr}sin(${k}x) / x ]`, why: 'The target tool here is the special trig limit lim(x&rarr;0) sin(x)/x = 1 — we just need the argument of sine to match the denominator exactly.' },
+        { math: `= ${outerA !== 1 ? `${outerA}&middot;` : ''}${k} &middot; lim<sub>x&rarr;0</sub> [ sin(${k}x) / (${k}x) ]`, why: `Multiply and divide by ${k} so the denominator becomes ${k}x, matching the argument of sine${outerA !== 1 ? `, keeping the outer constant ${outerA} out front` : ''}.` },
+        { math: `= ${outerA !== 1 ? `${outerA}&middot;` : ''}${k} &middot; 1`, why: `As x&rarr;0, ${k}x&rarr;0 too, so the bracketed limit is exactly the special limit form and equals 1.` },
+        { math: `= ${ans}`, why: 'Simplify the multiplication.' }
+      ],
+      answer: `${ans}`
     };
   }
+  const ansNum = outerA * k * k;
   return {
     category: 'Limits',
-    prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ (1 - cos(${k}x)) / x<sup>2</sup> ]`,
+    prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ ${outerStr}(1 - cos(${k}x)) / x<sup>2</sup> ]`,
     hints: [
       'Recall the special trig limit: lim(x&rarr;0) (1 - cos(x))/x² = 1/2.',
       `Rewrite the expression in terms of (${k}x) instead of x, and track the extra factors carefully.`,
-      `(1 - cos(${k}x))/x² = ${k}² &middot; [(1-cos(${k}x))/(${k}x)²]. As x&rarr;0 the bracket &rarr; 1/2, giving ${k}²/2.`
+      `${outerStr}(1 - cos(${k}x))/x² = ${outerA !== 1 ? `${outerA}&middot;` : ''}${k}² &middot; [(1-cos(${k}x))/(${k}x)²]. As x&rarr;0 the bracket &rarr; 1/2, giving ${fracDisplay(ansNum, 2)}.`
     ],
-    answer: fracDisplay(k * k, 2)
+    steps: [
+      { math: `lim<sub>x&rarr;0</sub> [ ${outerStr}(1 - cos(${k}x)) / x<sup>2</sup> ]`, why: 'This matches the special trig limit lim(x&rarr;0) (1-cos x)/x² = 1/2, once the argument of cosine and the squared denominator agree.' },
+      { math: `= ${outerA !== 1 ? `${outerA}&middot;` : ''}${k}<sup>2</sup> &middot; lim<sub>x&rarr;0</sub> [ (1 - cos(${k}x)) / (${k}x)<sup>2</sup> ]`, why: `Multiply and divide by ${k}² so the denominator becomes (${k}x)², matching the argument of cosine squared${outerA !== 1 ? `, keeping the outer constant ${outerA} out front` : ''}.` },
+      { math: `= ${outerA !== 1 ? `${outerA}&middot;` : ''}${k}<sup>2</sup> &middot; (1/2)`, why: 'The bracketed limit is now exactly the special-limit form, which equals 1/2.' },
+      { math: `= ${fracDisplay(ansNum, 2)}`, why: 'Simplify the product.' }
+    ],
+    answer: fracDisplay(ansNum, 2)
   };
 }
 
 /* ============================ DERIVATIVES ============================ */
-function genDerivPower() {
-  const deg = randInt(2, 4);
-  const terms = randPoly(deg, 6);
+function genDerivPower(difficulty = 'medium') {
+  const deg = diffRange(difficulty, [1, 2], [2, 4], [3, 5]);
+  const coefRange = difficulty === 'easy' ? 4 : difficulty === 'hard' ? 9 : 6;
+  const terms = randPoly(deg, coefRange);
   const dterms = diffPolyTerms(terms);
   return {
     category: 'Derivatives &middot; Power Rule',
@@ -454,11 +959,17 @@ function genDerivPower() {
       'The derivative of a constant term is 0.',
       'Multiply each coefficient by its exponent, then reduce the exponent by 1, term by term.'
     ],
+    steps: [
+      { math: `f(x) = ${formatPoly(terms)}`, why: 'This is a sum of power terms, so we can differentiate it term by term.' },
+      { math: `d/dx[a&middot;x<sup>n</sup>] = n&middot;a&middot;x<sup>n-1</sup>`, why: 'The power rule: multiply by the exponent, then subtract 1 from the exponent.' },
+      { math: 'Any constant term differentiates to 0', why: 'A constant term is really a&middot;x⁰ — its slope never changes, so its derivative is 0 and it drops out entirely.' },
+      { math: `f&prime;(x) = ${formatPoly(dterms)}`, why: 'Apply the power rule to every remaining term and combine the results.' }
+    ],
     answer: `f&prime;(x) = ${formatPoly(dterms)}`
   };
 }
-function genDerivProduct() {
-  const u = makeFactor(), v = makeFactor();
+function genDerivProduct(difficulty = 'medium') {
+  const u = makeFactor(difficulty), v = makeFactor(difficulty);
   return {
     category: 'Derivatives &middot; Product Rule',
     prompt: `Differentiate:<br>f(x) = (${u.str}) &middot; (${v.str})`,
@@ -467,11 +978,17 @@ function genDerivProduct() {
       'Recall the product rule: (uv)&prime; = u&prime;v + uv&prime;.',
       `Differentiate each factor: u&prime;(x) = ${u.dstr}, v&prime;(x) = ${v.dstr}. Combine using the formula — you don't need to simplify further.`
     ],
+    steps: [
+      { math: `f(x) = (${u.str}) &middot; (${v.str})`, why: 'Two functions are being multiplied together, so let u(x) = the first factor and v(x) = the second.' },
+      { math: `(uv)&prime; = u&prime;v + uv&prime;`, why: 'This is the product rule — you cannot just multiply the individual derivatives.' },
+      { math: `u&prime;(x) = ${u.dstr}, &nbsp; v&prime;(x) = ${v.dstr}`, why: 'Differentiate each factor on its own first.' },
+      { math: `f&prime;(x) = (${u.dstr})(${v.str}) + (${u.str})(${v.dstr})`, why: 'Substitute u, v, u′, and v′ into the product rule formula. No further simplification is required.' }
+    ],
     answer: `f&prime;(x) = (${u.dstr})(${v.str}) + (${u.str})(${v.dstr})`
   };
 }
-function genDerivQuotient() {
-  const u = makeFactor(), v = makeFactor();
+function genDerivQuotient(difficulty = 'medium') {
+  const u = makeFactor(difficulty), v = makeFactor(difficulty);
   return {
     category: 'Derivatives &middot; Quotient Rule',
     prompt: `Differentiate:<br>f(x) = (${u.str}) / (${v.str})`,
@@ -480,37 +997,49 @@ function genDerivQuotient() {
       'Recall: (u/v)&prime; = (u&prime;v - uv&prime;) / v².',
       `Compute u&prime; = ${u.dstr} and v&prime; = ${v.dstr}, then plug into the formula. Leave v² in the denominator — no need to simplify.`
     ],
+    steps: [
+      { math: `f(x) = (${u.str}) / (${v.str})`, why: 'One function is divided by another, so let u(x) = the numerator and v(x) = the denominator.' },
+      { math: `(u/v)&prime; = (u&prime;v - uv&prime;) / v<sup>2</sup>`, why: 'This is the quotient rule. Note the order matters — it is u′v minus uv′, not the other way around.' },
+      { math: `u&prime;(x) = ${u.dstr}, &nbsp; v&prime;(x) = ${v.dstr}`, why: 'Differentiate the numerator and denominator separately first.' },
+      { math: `f&prime;(x) = [ (${u.dstr})(${v.str}) - (${u.str})(${v.dstr}) ] / (${v.str})<sup>2</sup>`, why: 'Substitute everything into the formula. The denominator stays squared — there is no need to expand or simplify it.' }
+    ],
     answer: `f&prime;(x) = [ (${u.dstr})(${v.str}) - (${u.str})(${v.dstr}) ] / (${v.str})²`
   };
 }
-function genDerivChain() {
-  const outer = randChoice(['power', 'sin', 'cos', 'exp', 'ln']);
-  const a = randInt(1, 5) * randChoice([1, -1]);
-  const b = randInt(-6, 6);
+function genDerivChain(difficulty = 'medium') {
+  const outers = difficulty === 'easy' ? ['power', 'sin', 'cos'] : ['power', 'sin', 'cos', 'exp', 'ln'];
+  const outer = randChoice(outers);
+  const a = diffRange(difficulty, [1, 2], [1, 5], [2, 8]) * randChoice([1, -1]);
+  const b = diffRange(difficulty, [-3, 3], [-6, 6], [-10, 10]);
   const inner = formatLinear(a, b);
-  let promptExpr, dstr;
+  let promptExpr, dstr, outerRule;
   if (outer === 'power') {
-    const n = randInt(2, 5);
+    const n = diffRange(difficulty, [2, 3], [2, 5], [3, 7]);
     promptExpr = `(${inner})<sup>${n}</sup>`;
     const coef = n * a;
     const coefStr = coef === 1 ? '' : coef === -1 ? '-' : `${coef}`;
     dstr = `${coefStr}(${inner})<sup>${n - 1}</sup>`;
+    outerRule = `d/dx[g(x)<sup>${n}</sup>] = ${n}g(x)<sup>${n - 1}</sup>&middot;g&prime;(x)`;
   } else if (outer === 'sin') {
     promptExpr = `sin(${inner})`;
     const coefStr = a === 1 ? '' : a === -1 ? '-' : `${a}`;
     dstr = `${coefStr}cos(${inner})`;
+    outerRule = `d/dx[sin(g(x))] = cos(g(x))&middot;g&prime;(x)`;
   } else if (outer === 'cos') {
     promptExpr = `cos(${inner})`;
     const coef = -a;
     const coefStr = coef === 1 ? '' : coef === -1 ? '-' : `${coef}`;
     dstr = `${coefStr}sin(${inner})`;
+    outerRule = `d/dx[cos(g(x))] = -sin(g(x))&middot;g&prime;(x)`;
   } else if (outer === 'exp') {
     promptExpr = `e<sup>${inner}</sup>`;
     const coefStr = a === 1 ? '' : a === -1 ? '-' : `${a}`;
     dstr = `${coefStr}e<sup>${inner}</sup>`;
+    outerRule = `d/dx[e<sup>g(x)</sup>] = e<sup>g(x)</sup>&middot;g&prime;(x)`;
   } else {
     promptExpr = `ln(${inner})`;
     dstr = `${a} / (${inner})`;
+    outerRule = `d/dx[ln(g(x))] = g&prime;(x)/g(x)`;
   }
   return {
     category: 'Derivatives &middot; Chain Rule',
@@ -520,14 +1049,23 @@ function genDerivChain() {
       'Recall: d/dx[f(g(x))] = f&prime;(g(x)) &middot; g&prime;(x). Identify the outer function and the inner function g(x).',
       `The inner function is g(x) = ${inner}, so g&prime;(x) = ${a}. Differentiate the outer function with respect to its argument, then multiply by g&prime;(x) = ${a}.`
     ],
+    steps: [
+      { math: `f(x) = ${promptExpr}`, why: 'One function is nested inside another (a composite function), so this calls for the chain rule.' },
+      { math: `d/dx[f(g(x))] = f&prime;(g(x)) &middot; g&prime;(x)`, why: 'The chain rule: differentiate the outer function (leaving the inner function alone), then multiply by the derivative of the inner function.' },
+      { math: `g(x) = ${inner} &nbsp;&nbsp; &rarr; &nbsp;&nbsp; g&prime;(x) = ${a}`, why: 'The inner function is linear, so its derivative is just the coefficient of x.' },
+      { math: outerRule, why: 'Apply the appropriate derivative rule to the outer function, keeping g(x) as its argument.' },
+      { math: `f&prime;(x) = ${dstr}`, why: `Substitute g(x) = ${inner} and g&prime;(x) = ${a} into that rule.` }
+    ],
     answer: `f&prime;(x) = ${dstr}`
   };
 }
 
 /* ============================ IMPLICIT DIFFERENTIATION ============================ */
-function genImplicit() {
-  const k = randInt(5, 50);
-  const type = randChoice(['circle', 'cubic', 'xy', 'mixed']);
+function genImplicit(difficulty = 'medium') {
+  const types = difficulty === 'easy' ? ['circle', 'xy'] : difficulty === 'hard' ? ['cubic', 'mixed'] : ['circle', 'cubic', 'xy', 'mixed'];
+  const kRange = difficulty === 'easy' ? [5, 20] : difficulty === 'hard' ? [20, 80] : [5, 50];
+  const k = randInt(kRange[0], kRange[1]);
+  const type = randChoice(types);
   if (type === 'circle') {
     return {
       category: 'Implicit Differentiation',
@@ -536,6 +1074,12 @@ function genImplicit() {
         'Differentiate both sides with respect to x, remembering that y is a function of x.',
         'd/dx[y²] = 2y &middot; (dy/dx), by the chain rule.',
         'You get 2x + 2y(dy/dx) = 0. Solve for dy/dx.'
+      ],
+      steps: [
+        { math: `x² + y² = ${k}`, why: 'y is treated as an unknown function of x, not an independent variable, so we differentiate both sides "implicitly" with respect to x.' },
+        { math: `d/dx[x²] + d/dx[y²] = d/dx[${k}]`, why: 'Differentiate term by term, and remember the right side is a constant.' },
+        { math: `2x + 2y(dy/dx) = 0`, why: 'd/dx[x²] = 2x as usual. d/dx[y²] = 2y&middot;(dy/dx) by the chain rule, since y depends on x. The derivative of a constant is 0.' },
+        { math: `dy/dx = -x/y`, why: 'Isolate dy/dx algebraically: subtract 2x, then divide both sides by 2y.' }
       ],
       answer: `dy/dx = -x/y`
     };
@@ -549,6 +1093,12 @@ function genImplicit() {
         'd/dx[y³] = 3y² &middot; (dy/dx), by the chain rule.',
         'You get 3x² + 3y²(dy/dx) = 0. Solve for dy/dx.'
       ],
+      steps: [
+        { math: `x³ + y³ = ${k}`, why: 'Treat y as a function of x and differentiate both sides with respect to x.' },
+        { math: `d/dx[x³] + d/dx[y³] = d/dx[${k}]`, why: 'Differentiate term by term; the right side is constant.' },
+        { math: `3x² + 3y²(dy/dx) = 0`, why: 'd/dx[y³] = 3y²&middot;(dy/dx) by the chain rule, since y depends on x.' },
+        { math: `dy/dx = -x²/y²`, why: 'Subtract 3x² from both sides, then divide by 3y² to isolate dy/dx.' }
+      ],
       answer: `dy/dx = -x²/y²`
     };
   }
@@ -561,6 +1111,12 @@ function genImplicit() {
         'd/dx[xy] = x(dy/dx) + y.',
         'You get x(dy/dx) + y = 0. Solve for dy/dx.'
       ],
+      steps: [
+        { math: `xy = ${k}`, why: 'The left side is a product of two functions of x (x itself, and y), so differentiating it requires the product rule.' },
+        { math: `d/dx[xy] = x(dy/dx) + y &middot; 1`, why: 'Product rule: (first)&middot;(derivative of second) + (second)&middot;(derivative of first). The derivative of y with respect to x is dy/dx; the derivative of x is 1.' },
+        { math: `x(dy/dx) + y = 0`, why: 'The right side is constant, so its derivative is 0.' },
+        { math: `dy/dx = -y/x`, why: 'Subtract y, then divide by x to isolate dy/dx.' }
+      ],
       answer: `dy/dx = -y/x`
     };
   }
@@ -572,14 +1128,23 @@ function genImplicit() {
       'd/dx[x²y] = 2xy + x²(dy/dx), and d/dx[y³] = 3y²(dy/dx).',
       'You get 2xy + x²(dy/dx) + 3y²(dy/dx) = 0. Group the dy/dx terms and solve.'
     ],
+    steps: [
+      { math: `x²y + y³ = ${k}`, why: 'The first term mixes x and y (needs the product rule), and the second term is y cubed (needs the chain rule since y depends on x).' },
+      { math: `d/dx[x²y] = 2xy + x²(dy/dx)`, why: 'Product rule on x²&middot;y: (derivative of x²)&middot;y + x²&middot;(derivative of y) = 2xy + x²(dy/dx).' },
+      { math: `d/dx[y³] = 3y²(dy/dx)`, why: 'Chain rule, since y is a function of x.' },
+      { math: `2xy + x²(dy/dx) + 3y²(dy/dx) = 0`, why: 'Add the two differentiated pieces and set equal to the derivative of the constant, 0.' },
+      { math: `dy/dx = -2xy / (x² + 3y²)`, why: 'Group the two dy/dx terms together, factor dy/dx out, then divide to isolate it.' }
+    ],
     answer: `dy/dx = -2xy / (x² + 3y²)`
   };
 }
 
 /* ============================ RELATED RATES ============================ */
-function genRRLadder() {
-  const L = randInt(10, 25);
-  const dxdt = randInt(1, 5);
+function genRRLadder(difficulty = 'medium') {
+  const LRange = difficulty === 'easy' ? [8, 15] : difficulty === 'hard' ? [20, 40] : [10, 25];
+  const L = randInt(LRange[0], LRange[1]);
+  const dxdtRange = difficulty === 'easy' ? [1, 3] : difficulty === 'hard' ? [3, 8] : [1, 5];
+  const dxdt = randInt(dxdtRange[0], dxdtRange[1]);
   const x0 = randInt(1, L - 1);
   const y0 = Math.sqrt(L * L - x0 * x0);
   const dydt = (x0 / y0) * dxdt;
@@ -591,12 +1156,21 @@ function genRRLadder() {
       `Write x² + y² = L² (here L = ${L}), then differentiate both sides with respect to time t.`,
       `You get 2x(dx/dt) + 2y(dy/dt) = 0, so dy/dt = -(x/y)(dx/dt). First find y when x = ${x0} using the Pythagorean theorem, then plug in.`
     ],
+    steps: [
+      { math: `x² + y² = ${L}²`, why: `Model the ladder as the hypotenuse of a right triangle: x is the base's distance from the wall, y is the height on the wall. The ladder length (${L} ft) is fixed, so this equation always holds.` },
+      { math: `2x(dx/dt) + 2y(dy/dt) = 0`, why: 'Differentiate both sides with respect to time t, treating both x and y as functions of t (related-rates chain rule).' },
+      { math: `y = &radic;(${L}² - ${x0}²) &asymp; ${y0.toFixed(2)}`, why: `Before solving for dy/dt we need the value of y at the instant x = ${x0}, from the original equation.` },
+      { math: `dy/dt = -(x/y)(dx/dt) = -(${x0}/${y0.toFixed(2)})(${dxdt})`, why: `Solve the differentiated equation for dy/dt, then substitute x = ${x0}, y &asymp; ${y0.toFixed(2)}, and dx/dt = ${dxdt}.` },
+      { math: `dy/dt &asymp; -${dydt.toFixed(2)} ft/s`, why: 'The negative sign confirms the height is decreasing, as expected — the ladder is sliding down.' }
+    ],
     answer: `dy/dt &asymp; -${dydt.toFixed(2)} ft/s (height decreasing at about ${dydt.toFixed(2)} ft/s)`
   };
 }
-function genRRBalloon() {
-  const dVdt = randInt(10, 100);
-  const r0 = randInt(2, 10);
+function genRRBalloon(difficulty = 'medium') {
+  const dVdtRange = difficulty === 'easy' ? [10, 40] : difficulty === 'hard' ? [80, 250] : [10, 100];
+  const dVdt = randInt(dVdtRange[0], dVdtRange[1]);
+  const r0Range = difficulty === 'easy' ? [2, 5] : difficulty === 'hard' ? [6, 15] : [2, 10];
+  const r0 = randInt(r0Range[0], r0Range[1]);
   const drdt = dVdt / (4 * Math.PI * r0 * r0);
   return {
     category: 'Related Rates',
@@ -606,13 +1180,22 @@ function genRRBalloon() {
       'Differentiate both sides with respect to t: dV/dt = 4&pi;r²(dr/dt).',
       `Solve for dr/dt = (dV/dt) / (4&pi;r²), then plug in dV/dt = ${dVdt} and r = ${r0}.`
     ],
+    steps: [
+      { math: `V = (4/3)&pi;r³`, why: 'Start from the known volume formula for a sphere, since the balloon is (approximately) spherical.' },
+      { math: `dV/dt = 4&pi;r²(dr/dt)`, why: 'Differentiate both sides with respect to time t, using the chain rule on r³ since r depends on t.' },
+      { math: `dr/dt = (dV/dt) / (4&pi;r²)`, why: 'Solve algebraically for the quantity we want, dr/dt.' },
+      { math: `dr/dt = ${dVdt} / (4&pi;(${r0})²)`, why: `Substitute the given rate dV/dt = ${dVdt} cm³/s and the radius r = ${r0} cm.` },
+      { math: `dr/dt &asymp; ${drdt.toFixed(4)} cm/s`, why: 'Evaluate the expression numerically.' }
+    ],
     answer: `dr/dt &asymp; ${drdt.toFixed(4)} cm/s`
   };
 }
-function genRRShadow() {
-  const H = randInt(15, 25);
+function genRRShadow(difficulty = 'medium') {
+  const HRange = difficulty === 'easy' ? [12, 18] : difficulty === 'hard' ? [25, 45] : [15, 25];
+  const H = randInt(HRange[0], HRange[1]);
   const h = randInt(5, H - 3);
-  const v = randInt(2, 6);
+  const vRange = difficulty === 'easy' ? [2, 4] : difficulty === 'hard' ? [5, 10] : [2, 6];
+  const v = randInt(vRange[0], vRange[1]);
   const tipRate = (v * H) / (H - h);
   return {
     category: 'Related Rates',
@@ -622,13 +1205,21 @@ function genRRShadow() {
       `Similar triangles give H/(x+s) = h/s, so s = hx/(H-h). The tip of the shadow is at distance x + s from the pole.`,
       `Differentiate x + s with respect to t. It simplifies to (dx/dt)&middot;H/(H-h), a constant — independent of x. Plug in H = ${H}, h = ${h}, dx/dt = ${v}.`
     ],
+    steps: [
+      { math: `H/(x+s) = h/s`, why: `Let x = distance of the person from the pole, s = length of the shadow. The big triangle (light pole, ground, to the shadow tip) and the small triangle (person, ground, shadow) are similar, giving this proportion.` },
+      { math: `s = hx/(H-h)`, why: 'Cross-multiply and solve the proportion for s in terms of x.' },
+      { math: `tip distance = x + s = x&middot;H/(H-h)`, why: 'The tip of the shadow sits at distance x + s from the pole; substituting s simplifies this to a single term in x.' },
+      { math: `d(x+s)/dt = (dx/dt)&middot;H/(H-h) = ${v}&middot;${H}/(${H}-${h})`, why: `Differentiate with respect to t. Since H/(H-h) is a constant (it doesn't involve x or t), the rate is constant — it doesn't matter how far the person has already walked.` },
+      { math: `&asymp; ${tipRate.toFixed(2)} ft/s`, why: 'Evaluate the constant rate numerically.' }
+    ],
     answer: `Tip of shadow moves at &asymp; ${tipRate.toFixed(2)} ft/s (constant — doesn't depend on distance from the pole)`
   };
 }
 
 /* ============================ OPTIMIZATION ============================ */
-function genOptFence() {
-  const P = randInt(40, 200);
+function genOptFence(difficulty = 'medium') {
+  const PRange = difficulty === 'easy' ? [20, 80] : difficulty === 'hard' ? [150, 400] : [40, 200];
+  const P = randInt(PRange[0], PRange[1]);
   const y = P / 4, x = P / 2;
   const maxArea = x * y;
   return {
@@ -639,11 +1230,20 @@ function genOptFence() {
       `Write area as a function of one variable: A(y) = xy = (${P} - 2y)y. Take the derivative and set it to 0.`,
       `Solve A&prime;(y) = ${P} - 4y = 0 for y, then find x, then compute A = xy.`
     ],
+    steps: [
+      { math: `x + 2y = ${P}`, why: 'Let x be the side parallel to the river (no fencing needed there) and y be each of the two perpendicular sides. This is the fencing constraint — total fence used must equal the available amount.' },
+      { math: `A(y) = xy = (${P} - 2y)y = ${P}y - 2y²`, why: 'Solve the constraint for x and substitute into the area formula, so area is a function of the single variable y.' },
+      { math: `A&prime;(y) = ${P} - 4y`, why: 'Differentiate the area function to find its critical points.' },
+      { math: `${P} - 4y = 0 &rarr; y = ${y.toFixed(2)}`, why: 'Set the derivative equal to 0 and solve — this locates the maximum, since A(y) is a downward-opening parabola.' },
+      { math: `x = ${P} - 2y = ${x.toFixed(2)}`, why: 'Back-substitute the optimal y into the constraint to find x.' },
+      { math: `A = xy &asymp; ${maxArea.toFixed(2)} sq ft`, why: 'Multiply x and y to get the maximum enclosed area.' }
+    ],
     answer: `Maximum area &asymp; ${maxArea.toFixed(2)} sq ft (dimensions: ${x.toFixed(2)} ft &times; ${y.toFixed(2)} ft)`
   };
 }
-function genOptBox() {
-  const S = randInt(12, 36);
+function genOptBox(difficulty = 'medium') {
+  const SRange = difficulty === 'easy' ? [10, 20] : difficulty === 'hard' ? [30, 60] : [12, 36];
+  const S = randInt(SRange[0], SRange[1]);
   const x = S / 6;
   const maxVol = x * Math.pow(S - 2 * x, 2);
   return {
@@ -654,14 +1254,24 @@ function genOptBox() {
       "Take the derivative V'(x) using the product rule (with the chain rule on (S-2x)²), then set it equal to 0.",
       `V&prime;(x) factors as (S - 2x)(S - 6x) = 0. Since x = S/2 gives zero volume, the maximizing value is x = S/6. Plug in S = ${S}.`
     ],
+    steps: [
+      { math: `V(x) = x(${S}-2x)²`, why: 'After cutting corners of side x and folding, the base is a square of side (S-2x) and the height is x, so volume = base area &times; height.' },
+      { math: `V&prime;(x) = (${S}-2x)² + x&middot;2(${S}-2x)(-2)`, why: 'Differentiate using the product rule on x&middot;(S-2x)², applying the chain rule to (S-2x)² as the second factor.' },
+      { math: `V&prime;(x) = (${S}-2x)(${S}-6x)`, why: 'Factor out the common term (S-2x) to simplify the derivative.' },
+      { math: `(${S}-2x)(${S}-6x) = 0 &rarr; x = ${S}/2 or x = ${S}/6`, why: `Setting each factor to 0 gives two critical points. x = ${S}/2 makes the base side (S-2x) equal to 0, producing zero volume, so that one is rejected — the maximizer is x = S/6.` },
+      { math: `x = ${S}/6 &asymp; ${x.toFixed(2)} in`, why: `Substitute S = ${S}.` },
+      { math: `V &asymp; ${maxVol.toFixed(2)} in³`, why: 'Plug the optimal x back into the volume formula to get the maximum volume.' }
+    ],
     answer: `x &asymp; ${x.toFixed(2)} in (maximum volume &asymp; ${maxVol.toFixed(2)} in³)`
   };
 }
 
 /* ============================ INTEGRALS ============================ */
-function genIntegralPower() {
-  const deg = randInt(1, 3);
-  const terms = randPoly(deg, 6);
+function genIntegralPower(difficulty = 'medium') {
+  const degRange = difficulty === 'easy' ? [1, 1] : difficulty === 'hard' ? [2, 4] : [1, 3];
+  const deg = randInt(degRange[0], degRange[1]);
+  const coefRange = difficulty === 'easy' ? 4 : difficulty === 'hard' ? 9 : 6;
+  const terms = randPoly(deg, coefRange);
   if (terms.every(t => t.coef === 0)) terms[0].coef = 3;
   const fterms = integratePolyTerms(terms);
   return {
@@ -672,14 +1282,23 @@ function genIntegralPower() {
       'Integrate term by term.',
       "Divide each coefficient by the new exponent (old exponent + 1), and don't forget + C at the end."
     ],
+    steps: [
+      { math: `&int; ( ${formatPoly(terms)} ) dx`, why: 'This is a sum of power terms, so we can integrate each term separately.' },
+      { math: `&int;x<sup>n</sup>dx = x<sup>n+1</sup>/(n+1)`, why: 'The power rule for integration: raise the exponent by 1, and divide by the new exponent.' },
+      { math: `= ${formatFracPoly(fterms)} + C`, why: "Integrate each term this way and combine. Always add the constant of integration + C, since the derivative of any constant is 0." }
+    ],
     answer: `${formatFracPoly(fterms)} + C`
   };
 }
-function genIntegralDefinite() {
-  const deg = randInt(1, 2);
-  const terms = randPoly(deg, 5);
-  let a = randInt(-3, 3), b = randInt(-3, 5);
-  while (b <= a) b = randInt(-3, 5);
+function genIntegralDefinite(difficulty = 'medium') {
+  const degRange = difficulty === 'easy' ? [1, 1] : difficulty === 'hard' ? [2, 3] : [1, 2];
+  const deg = randInt(degRange[0], degRange[1]);
+  const coefRange = difficulty === 'easy' ? 4 : difficulty === 'hard' ? 8 : 5;
+  const terms = randPoly(deg, coefRange);
+  const boundLo = difficulty === 'easy' ? -2 : difficulty === 'hard' ? -4 : -3;
+  const boundHi = difficulty === 'easy' ? 3 : difficulty === 'hard' ? 6 : 5;
+  let a = randInt(boundLo, boundHi - 1), b = randInt(boundLo, boundHi);
+  while (b <= a) b = randInt(boundLo, boundHi);
   const fterms = integratePolyTerms(terms);
   let num = 0, den = 1;
   fterms.forEach(t => {
@@ -691,6 +1310,8 @@ function genIntegralDefinite() {
   });
   const [rn, rd] = reduceFrac(num, den);
   const decimal = rn / rd;
+  const Fb = evalFracPoly(fterms, b);
+  const Fa = evalFracPoly(fterms, a);
   return {
     category: 'Integrals',
     prompt: `Evaluate:<br>&int;<sub>${a}</sub><sup>${b}</sup> ( ${formatPoly(terms)} ) dx`,
@@ -699,16 +1320,29 @@ function genIntegralDefinite() {
       'Apply the Fundamental Theorem of Calculus: the definite integral equals F(b) - F(a).',
       `Evaluate F(x) at the upper bound x = ${b} and the lower bound x = ${a}, then subtract.`
     ],
+    steps: [
+      { math: `&int;<sub>${a}</sub><sup>${b}</sup> ( ${formatPoly(terms)} ) dx`, why: 'A definite integral is evaluated by first finding an antiderivative, then applying the Fundamental Theorem of Calculus.' },
+      { math: `F(x) = ${formatFracPoly(fterms)}`, why: 'Find the antiderivative F(x) using the power rule for integration on each term (the +C is not needed for a definite integral, since it cancels out).' },
+      { math: `&int;<sub>${a}</sub><sup>${b}</sup> = F(${b}) - F(${a})`, why: 'The Fundamental Theorem of Calculus: the definite integral equals the antiderivative evaluated at the upper bound minus the lower bound.' },
+      { math: `= ${Fb.toFixed(3)} - ${Fa.toFixed(3)}`, why: `Substitute x = ${b} and x = ${a} into F(x).` },
+      { math: `= ${rd === 1 ? rn : fracDisplay(rn, rd)}${rd !== 1 ? ` &asymp; ${decimal.toFixed(3)}` : ''}`, why: 'Subtract to get the exact value of the definite integral.' }
+    ],
     answer: rd === 1 ? `${rn}` : `${fracDisplay(rn, rd)} &asymp; ${decimal.toFixed(3)}`
   };
 }
-function genIntegralUSub() {
-  const c = randInt(1, 4) * randChoice([1, -1]);
-  const d = randInt(-6, 6);
-  const n = randInt(2, 5);
-  const a = randInt(1, 6) * randChoice([1, -1]);
+function genIntegralUSub(difficulty = 'medium') {
+  const cRange = difficulty === 'easy' ? [1, 2] : difficulty === 'hard' ? [2, 6] : [1, 4];
+  const c = randInt(cRange[0], cRange[1]) * randChoice([1, -1]);
+  const dRange = difficulty === 'easy' ? [-3, 3] : difficulty === 'hard' ? [-10, 10] : [-6, 6];
+  const d = randInt(dRange[0], dRange[1]);
+  const nRange = difficulty === 'easy' ? [2, 3] : difficulty === 'hard' ? [3, 7] : [2, 5];
+  const n = randInt(nRange[0], nRange[1]);
+  const aRange = difficulty === 'easy' ? [1, 3] : difficulty === 'hard' ? [2, 9] : [1, 6];
+  const a = randInt(aRange[0], aRange[1]) * randChoice([1, -1]);
   const inner = formatLinear(c, d);
   const newN = n + 1;
+  const [pn, pd] = reduceFrac(a, c);
+  const preCoefDisp = (Math.abs(pn) === 1 && pd === 1) ? (pn < 0 ? '-' : '') : `(${fracDisplay(pn, pd)})`;
   const [rn, rd] = reduceFrac(a, c * newN);
   const coefDisp = (Math.abs(rn) === 1 && rd === 1) ? (rn < 0 ? '-' : '') : `(${fracDisplay(rn, rd)})`;
   const aDisp = Math.abs(a) === 1 ? (a < 0 ? '-' : '') : `${a}`;
@@ -719,6 +1353,13 @@ function genIntegralUSub() {
       'This has a composite structure — try u-substitution with u = the inner linear expression.',
       `Let u = ${inner}. Then du = ${c} dx, so dx = du/${c}.`,
       `Rewrite in terms of u, integrate using the power rule, substitute back, and add + C. Result: ${coefDisp}(${inner})<sup>${newN}</sup> + C.`
+    ],
+    steps: [
+      { math: `&int; ${aDisp}(${inner})<sup>${n}</sup> dx`, why: 'The integrand is a linear expression raised to a power — a good candidate for u-substitution.' },
+      { math: `u = ${inner}, &nbsp; du = ${c} dx &nbsp;&rarr;&nbsp; dx = du/${c}`, why: 'Choose u to be the inner linear expression, then differentiate to relate du and dx.' },
+      { math: `= ${preCoefDisp} &int; u<sup>${n}</sup> du`, why: `Rewrite the integral entirely in terms of u: (x)<sup>${n}</sup> becomes u<sup>${n}</sup>, and dx becomes du/${c}, which combines with the outer coefficient ${aDisp}.` },
+      { math: `= ${coefDisp}u<sup>${newN}</sup> + C`, why: 'Integrate using the power rule, dividing by the new exponent.' },
+      { math: `= ${coefDisp}(${inner})<sup>${newN}</sup> + C`, why: `Substitute back u = ${inner} to return to the original variable x.` }
     ],
     answer: `${coefDisp}(${inner})<sup>${newN}</sup> + C`
   };
@@ -734,42 +1375,212 @@ const TOPICS = {
   integrals: { label: 'Integrals', gens: [genIntegralPower, genIntegralDefinite, genIntegralUSub] }
 };
 
-/* ============================ app state ============================ */
-let current = null;
-let hintsShown = 0;
-let answerShown = false;
-let timerStart = null;
-let timerInterval = null;
-let stats = { seen: 0, correct: 0, streak: 0, best: 0, totalTime: 0, timedCount: 0 };
+/* ============================ persistence ============================ */
+const STORAGE_KEY = 'calc1FlashcardsLevelsTest.v1';
 
+function defaultState() {
+  return {
+    stats: { seen: 0, correct: 0, streak: 0, best: 0, totalTime: 0, timedCount: 0 },
+    filters: null,          // null = "everything on" (first run); otherwise {topicKey: bool}
+    drillDifficulty: 'medium',
+    autoSteps: false,
+    testDifficulty: 'mixed',
+    testCount: 10,
+    missedQueue: [],         // [{id, category, topicKey, topicLabel, difficulty, prompt, hints, steps, answer, addedAt, missCount, source}]
+    history: [],             // drill attempt log: [{ts, category, topicLabel, difficulty, promptText, correct, timeSec}]
+    testHistory: []          // completed practice tests: [{id, ts, count, difficulty, correct, total, totalTime, byTopic, answers}]
+  };
+}
+function loadState() {
+  const base = defaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const saved = JSON.parse(raw);
+    return {
+      stats: Object.assign({}, base.stats, saved.stats || {}),
+      filters: saved.filters && typeof saved.filters === 'object' ? saved.filters : null,
+      drillDifficulty: typeof saved.drillDifficulty === 'string' ? saved.drillDifficulty : base.drillDifficulty,
+      autoSteps: !!saved.autoSteps,
+      testDifficulty: typeof saved.testDifficulty === 'string' ? saved.testDifficulty : base.testDifficulty,
+      testCount: typeof saved.testCount === 'number' ? saved.testCount : base.testCount,
+      missedQueue: Array.isArray(saved.missedQueue) ? saved.missedQueue : [],
+      history: Array.isArray(saved.history) ? saved.history : [],
+      testHistory: Array.isArray(saved.testHistory) ? saved.testHistory : []
+    };
+  } catch (e) {
+    return base;
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable — practice continues in-memory */ }
+}
+function uid() { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
+function stripHtml(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+const state = loadState();
+
+/* ============================ shared: topic pool + difficulty resolution ============================ */
 const filterGrid = document.getElementById('filterGrid');
 Object.entries(TOPICS).forEach(([key, t]) => {
+  const checked = state.filters ? state.filters[key] !== false : true;
   const label = document.createElement('label');
-  label.innerHTML = `<input type="checkbox" checked data-topic="${key}"> ${t.label}`;
+  label.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} data-topic="${key}"> ${t.label}`;
   filterGrid.appendChild(label);
 });
+filterGrid.addEventListener('change', () => {
+  if (!state.filters) state.filters = {};
+  [...filterGrid.querySelectorAll('input[type=checkbox]')].forEach(cb => {
+    state.filters[cb.dataset.topic] = cb.checked;
+  });
+  saveState();
+});
 
-function activeGenerators() {
+function activeTopicPairs() {
   const checked = [...filterGrid.querySelectorAll('input[type=checkbox]:checked')].map(cb => cb.dataset.topic);
-  let pool = [];
-  checked.forEach(key => { pool = pool.concat(TOPICS[key].gens); });
-  if (pool.length === 0) { // fall back to everything if user unchecked all
-    Object.values(TOPICS).forEach(t => pool = pool.concat(t.gens));
-  }
-  return pool;
+  const keys = checked.length ? checked : Object.keys(TOPICS); // fall back to everything if user unchecked all
+  const pairs = [];
+  keys.forEach(key => { TOPICS[key].gens.forEach(gen => pairs.push({ key, gen })); });
+  return pairs;
 }
-
+function resolveDifficulty(setting) {
+  return setting === 'mixed' ? randChoice(['easy', 'medium', 'hard']) : setting;
+}
+/* Picks a problem while trying to avoid the generators/prompts used most recently (no-repeat guard).
+   recentGens / recentPrompts are small in-memory arrays the caller maintains — pass a fresh pair
+   per test run, or a shared pair to keep drill mode varied across problems. */
+function pickProblem(difficultySetting, recentGens, recentPrompts) {
+  const pairs = activeTopicPairs();
+  const capLen = Math.max(1, Math.min(3, pairs.length - 1));
+  let pick, tries = 0;
+  do {
+    pick = randChoice(pairs);
+    tries++;
+  } while (pairs.length > 1 && recentGens.includes(pick.gen.name) && tries < 8);
+  const difficulty = resolveDifficulty(difficultySetting);
+  let problem = pick.gen(difficulty);
+  tries = 0;
+  while (recentPrompts.includes(problem.prompt) && tries < 5) {
+    problem = pick.gen(difficulty);
+    tries++;
+  }
+  problem.topicKey = pick.key;
+  problem.topicLabel = TOPICS[pick.key].label;
+  problem.difficulty = difficulty;
+  recentGens.push(pick.gen.name);
+  while (recentGens.length > capLen) recentGens.shift();
+  recentPrompts.push(problem.prompt);
+  if (recentPrompts.length > 5) recentPrompts.shift();
+  return problem;
+}
+function setDiffBadge(el, difficulty) {
+  el.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+  el.className = 'badge ' + difficulty;
+}
 function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
+/* Builds a reusable step-by-step solution panel element from a problem's `steps` array. */
+function buildStepsPanel(steps) {
+  const panel = document.createElement('div');
+  panel.className = 'steps-panel';
+  const title = document.createElement('div');
+  title.className = 'steps-title';
+  title.textContent = 'Full step-by-step solution';
+  panel.appendChild(title);
+  steps.forEach((step, i) => {
+    const isLast = i === steps.length - 1;
+    const item = document.createElement('div');
+    item.className = 'step-item' + (isLast ? ' step-final' : '');
+    item.innerHTML = `
+      <div class="step-num">${i + 1}</div>
+      <div class="step-body">
+        <div class="step-math">${step.math}</div>
+        <div class="step-why">${step.why}</div>
+      </div>
+    `;
+    panel.appendChild(item);
+  });
+  return panel;
+}
+
+/* ============================ mode switching ============================ */
+let mode = 'drill'; // 'drill' | 'test'
+function switchMode(newMode) {
+  mode = newMode;
+  document.getElementById('modeDrillTab').classList.toggle('active', mode === 'drill');
+  document.getElementById('modeTestTab').classList.toggle('active', mode === 'test');
+  document.getElementById('drillView').style.display = mode === 'drill' ? '' : 'none';
+  document.getElementById('testView').style.display = mode === 'test' ? '' : 'none';
+}
+document.getElementById('modeDrillTab').addEventListener('click', () => switchMode('drill'));
+document.getElementById('modeTestTab').addEventListener('click', () => switchMode('test'));
+
+/* ============================ DRILL MODE ============================ */
+let drillDifficulty = state.drillDifficulty;
+let current = null;
+let hintsShown = 0;
+let answerShown = false;
+let stepsShown = false;
+let timerStart = null;
+let timerInterval = null;
+let reviewMode = false;          // true while cycling through the missed-question queue
+let drillRecentGens = [];        // in-memory no-repeat guard, resets on reload
+let drillRecentPrompts = [];
 
 function updateStatsUI() {
-  document.getElementById('statSeen').textContent = stats.seen;
-  document.getElementById('statCorrect').textContent = stats.correct;
-  document.getElementById('statStreak').textContent = stats.streak;
-  document.getElementById('statBest').textContent = stats.best;
-  document.getElementById('statAvg').textContent = stats.timedCount ? fmtTime(stats.totalTime / stats.timedCount) : '–';
+  document.getElementById('statSeen').textContent = state.stats.seen;
+  document.getElementById('statCorrect').textContent = state.stats.correct;
+  document.getElementById('statStreak').textContent = state.stats.streak;
+  document.getElementById('statBest').textContent = state.stats.best;
+  document.getElementById('statAvg').textContent = state.stats.timedCount ? fmtTime(state.stats.totalTime / state.stats.timedCount) : '–';
+}
+function updateMissedBtn() {
+  const btn = document.getElementById('missedBtn');
+  const n = state.missedQueue.length;
+  btn.textContent = reviewMode ? `Exit Missed Queue (${n})` : `Missed Queue (${n})`;
+  btn.disabled = n === 0 && !reviewMode;
+  btn.classList.toggle('active', reviewMode);
+}
+function pushMissed(problem, source) {
+  const already = state.missedQueue.some(q => q.prompt === problem.prompt);
+  if (already) return;
+  state.missedQueue.push({
+    id: uid(),
+    category: problem.category,
+    topicKey: problem.topicKey,
+    topicLabel: problem.topicLabel,
+    difficulty: problem.difficulty,
+    prompt: problem.prompt,
+    hints: problem.hints,
+    steps: problem.steps,
+    answer: problem.answer,
+    addedAt: Date.now(),
+    missCount: 1,
+    source: source || 'drill'
+  });
+  if (state.missedQueue.length > 50) state.missedQueue.shift();
+}
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!state.history.length) {
+    list.innerHTML = '<div class="hist-empty">No attempts yet — answer a problem and mark it right or wrong to start building history.</div>';
+    return;
+  }
+  list.innerHTML = state.history.slice(0, 50).map(h => {
+    const d = new Date(h.ts);
+    const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const mark = h.correct ? '<span class="hist-mark right">&#10003;</span>' : '<span class="hist-mark wrong">&#10007;</span>';
+    const text = escapeHtml(h.promptText).slice(0, 90);
+    return `<div class="hist-row"><span class="badge ${h.difficulty}" style="flex:none;">${h.difficulty}</span>${mark}<span class="hist-cat">${escapeHtml(h.topicLabel || h.category)}</span><span class="hist-prompt">${text}</span><span class="hist-time">${fmtTime(h.timeSec)}</span><span class="hist-ts">${timeStr}</span></div>`;
+  }).join('');
 }
 
 function startTimer() {
@@ -788,23 +1599,41 @@ function stopTimer() {
 }
 
 function newProblem() {
-  const pool = activeGenerators();
-  const gen = randChoice(pool);
-  current = gen();
+  if (reviewMode && state.missedQueue.length > 0) {
+    const entry = state.missedQueue[0];
+    current = {
+      category: entry.category, topicKey: entry.topicKey, topicLabel: entry.topicLabel,
+      difficulty: entry.difficulty, prompt: entry.prompt, hints: entry.hints, steps: entry.steps, answer: entry.answer
+    };
+    current._queueId = entry.id;
+  } else {
+    if (reviewMode) reviewMode = false; // queue emptied out while reviewing
+    current = pickProblem(drillDifficulty, drillRecentGens, drillRecentPrompts);
+  }
   hintsShown = 0;
   answerShown = false;
+  stepsShown = false;
 
-  document.getElementById('catBadge').textContent = current.category.replace(/&middot;/g, '·');
+  const modePrefix = current._queueId ? 'Missed Review · ' : '';
+  const badge = document.getElementById('catBadge');
+  badge.textContent = modePrefix + current.category.replace(/&middot;/g, '·');
+  badge.classList.toggle('reviewing', !!current._queueId);
+  setDiffBadge(document.getElementById('drillDiffBadge'), current.difficulty);
   document.getElementById('problemText').innerHTML = current.prompt;
   document.getElementById('hintArea').innerHTML = '';
+  document.getElementById('stepsArea').innerHTML = '';
   document.getElementById('assessArea').style.display = 'none';
 
   const hintBtn = document.getElementById('hintBtn');
   hintBtn.disabled = false;
-  hintBtn.textContent = 'Show Hint (1/3)';
+  hintBtn.textContent = `Show Hint (1/${current.hints.length})`;
   document.getElementById('answerBtn').disabled = false;
   document.getElementById('answerBtn').textContent = 'Show Answer';
+  const stepsBtn = document.getElementById('stepsBtn');
+  stepsBtn.disabled = !current.steps;
+  stepsBtn.textContent = current.steps ? 'Show Steps (optional)' : 'No steps available';
 
+  updateMissedBtn();
   startTimer();
 }
 
@@ -824,6 +1653,11 @@ function showNextHint() {
   }
 }
 
+function markProblemFinished() {
+  stopTimer();
+  document.getElementById('assessArea').style.display = 'flex';
+}
+
 function revealAnswer() {
   if (!current || answerShown) return;
   answerShown = true;
@@ -833,34 +1667,432 @@ function revealAnswer() {
   document.getElementById('hintArea').appendChild(box);
   document.getElementById('answerBtn').disabled = true;
   document.getElementById('answerBtn').textContent = 'Answer shown';
-  document.getElementById('assessArea').style.display = 'flex';
-  stopTimer();
+  markProblemFinished();
+
+  const autoSteps = document.getElementById('autoStepsToggle').checked;
+  if (autoSteps && !stepsShown) revealSteps();
+}
+
+function revealSteps() {
+  if (!current || stepsShown || !current.steps) return;
+  stepsShown = true;
+  document.getElementById('stepsArea').appendChild(buildStepsPanel(current.steps));
+  const stepsBtn = document.getElementById('stepsBtn');
+  stepsBtn.disabled = true;
+  stepsBtn.textContent = 'Steps shown';
+  markProblemFinished();
+
+  // Showing full steps also reveals the final answer, so keep the Answer button in sync.
+  if (!answerShown) {
+    answerShown = true;
+    document.getElementById('answerBtn').disabled = true;
+    document.getElementById('answerBtn').textContent = 'Answer shown';
+  }
 }
 
 function markResult(correct) {
-  const elapsed = timerStart ? (Date.now() - timerStart) / 1000 : 0;
-  stats.seen++;
-  stats.totalTime += elapsed;
-  stats.timedCount++;
+  if (!current || !answerShown) return;
+  const elapsed = timerStart ? (Date.now() - timerStart) / 1000 : (stopTimer() || 0);
+  state.stats.seen++;
+  state.stats.totalTime += elapsed;
+  state.stats.timedCount++;
   if (correct) {
-    stats.correct++;
-    stats.streak++;
-    if (stats.streak > stats.best) stats.best = stats.streak;
+    state.stats.correct++;
+    state.stats.streak++;
+    if (state.stats.streak > state.stats.best) state.stats.best = state.stats.streak;
   } else {
-    stats.streak = 0;
+    state.stats.streak = 0;
   }
+
+  state.history.unshift({
+    ts: Date.now(),
+    category: current.category.replace(/&middot;/g, '·'),
+    topicLabel: current.topicLabel,
+    difficulty: current.difficulty,
+    promptText: stripHtml(current.prompt),
+    correct,
+    timeSec: elapsed
+  });
+  if (state.history.length > 200) state.history.length = 200;
+
+  if (current._queueId) {
+    const idx = state.missedQueue.findIndex(q => q.id === current._queueId);
+    if (idx !== -1) {
+      if (correct) {
+        state.missedQueue.splice(idx, 1);
+      } else {
+        const [item] = state.missedQueue.splice(idx, 1);
+        item.missCount = (item.missCount || 1) + 1;
+        state.missedQueue.push(item);
+      }
+    }
+  } else if (!correct) {
+    pushMissed(current, 'drill');
+  }
+
+  saveState();
   updateStatsUI();
+  renderHistory();
   newProblem();
 }
 
 document.getElementById('hintBtn').addEventListener('click', showNextHint);
 document.getElementById('answerBtn').addEventListener('click', revealAnswer);
-document.getElementById('skipBtn').addEventListener('click', () => { stopTimer(); newProblem(); });
+document.getElementById('stepsBtn').addEventListener('click', revealSteps);
+document.getElementById('skipBtn').addEventListener('click', () => {
+  stopTimer();
+  if (current && current._queueId) {
+    const idx = state.missedQueue.findIndex(q => q.id === current._queueId);
+    if (idx !== -1) {
+      const [item] = state.missedQueue.splice(idx, 1);
+      state.missedQueue.push(item);
+      saveState();
+    }
+  }
+  newProblem();
+});
 document.getElementById('rightBtn').addEventListener('click', () => markResult(true));
 document.getElementById('wrongBtn').addEventListener('click', () => markResult(false));
-filterGrid.addEventListener('change', () => { /* filters apply to the next problem automatically */ });
+document.getElementById('missedBtn').addEventListener('click', () => {
+  reviewMode = !reviewMode && state.missedQueue.length > 0;
+  stopTimer();
+  updateMissedBtn();
+  newProblem();
+});
+document.getElementById('clearHistoryBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  state.history = [];
+  saveState();
+  renderHistory();
+});
+document.getElementById('autoStepsToggle').addEventListener('change', (e) => {
+  state.autoSteps = e.target.checked;
+  saveState();
+});
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  state.stats = { seen: 0, correct: 0, streak: 0, best: 0, totalTime: 0, timedCount: 0 };
+  state.history = [];
+  state.missedQueue = [];
+  state.testHistory = [];
+  reviewMode = false;
+  saveState();
+  updateStatsUI();
+  renderHistory();
+  updateMissedBtn();
+  renderTestHistory();
+  if (mode === 'drill') newProblem();
+});
+
+document.querySelectorAll('#drillDiffRow .diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#drillDiffRow .diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    drillDifficulty = btn.dataset.diff;
+    state.drillDifficulty = drillDifficulty;
+    saveState();
+    newProblem();
+  });
+});
+
+/* ============================ TEST MODE ============================ */
+let testDifficulty = state.testDifficulty;
+let testCount = state.testCount;
+let testState = null; // { problems:[], index:0, answers:[] }
+let testTimerStart = null;
+let testTimerInterval = null;
+
+document.querySelectorAll('#testDiffRow .diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#testDiffRow .diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    testDifficulty = btn.dataset.diff;
+    state.testDifficulty = testDifficulty;
+    saveState();
+  });
+});
+document.querySelectorAll('#testCountRow .count-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#testCountRow .count-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    testCount = parseInt(btn.dataset.count, 10);
+    state.testCount = testCount;
+    saveState();
+  });
+});
+document.getElementById('clearTestHistoryBtn').addEventListener('click', () => {
+  state.testHistory = [];
+  saveState();
+  renderTestHistory();
+});
+
+document.getElementById('startTestBtn').addEventListener('click', startTest);
+document.getElementById('retakeTestBtn').addEventListener('click', startTest);
+document.getElementById('newTestBtn').addEventListener('click', () => {
+  document.getElementById('testResults').style.display = 'none';
+  document.getElementById('testSetup').style.display = '';
+});
+document.getElementById('backToDrillBtn').addEventListener('click', () => switchMode('drill'));
+
+function startTest() {
+  const problems = [];
+  const recentGens = [], recentPrompts = [];
+  for (let i = 0; i < testCount; i++) problems.push(pickProblem(testDifficulty, recentGens, recentPrompts));
+  testState = { problems, index: 0, answers: [] };
+  document.getElementById('testSetup').style.display = 'none';
+  document.getElementById('testResults').style.display = 'none';
+  document.getElementById('testActive').style.display = '';
+  renderTestQuestion();
+}
+
+function updateTestProgress() {
+  const { problems, index } = testState;
+  document.getElementById('testProgressFill').style.width = `${(index / problems.length) * 100}%`;
+  document.getElementById('testProgressText').textContent = `Question ${index + 1} of ${problems.length}`;
+}
+
+function startTestTimer() {
+  testTimerStart = Date.now();
+  const el = document.getElementById('testTimerDisplay');
+  el.classList.add('running');
+  clearInterval(testTimerInterval);
+  testTimerInterval = setInterval(() => {
+    el.textContent = fmtTime((Date.now() - testTimerStart) / 1000);
+  }, 250);
+}
+function stopTestTimer() {
+  clearInterval(testTimerInterval);
+  document.getElementById('testTimerDisplay').classList.remove('running');
+  return testTimerStart ? (Date.now() - testTimerStart) / 1000 : 0;
+}
+
+function renderTestQuestion() {
+  const q = testState.problems[testState.index];
+  document.getElementById('testCatBadge').textContent = q.category.replace(/&middot;/g, '·');
+  setDiffBadge(document.getElementById('testDiffBadge'), q.difficulty);
+  document.getElementById('testProblemText').innerHTML = q.prompt;
+  document.getElementById('testAnswerArea').innerHTML = '';
+  document.getElementById('testAssessArea').style.display = 'none';
+  const revealBtn = document.getElementById('testRevealBtn');
+  revealBtn.disabled = false;
+  revealBtn.textContent = 'Reveal Answer';
+  updateTestProgress();
+  startTestTimer();
+}
+
+document.getElementById('testRevealBtn').addEventListener('click', () => {
+  const q = testState.problems[testState.index];
+  const box = document.createElement('div');
+  box.className = 'answer-box';
+  box.innerHTML = `<span class="albl">Answer:</span>${q.answer}`;
+  document.getElementById('testAnswerArea').appendChild(box);
+  document.getElementById('testRevealBtn').disabled = true;
+  document.getElementById('testRevealBtn').textContent = 'Answer shown';
+  document.getElementById('testAssessArea').style.display = 'flex';
+  stopTestTimer();
+});
+
+document.getElementById('testRightBtn').addEventListener('click', () => recordTestAnswer(true));
+document.getElementById('testWrongBtn').addEventListener('click', () => recordTestAnswer(false));
+
+function recordTestAnswer(correct) {
+  const elapsed = testTimerStart ? (Date.now() - testTimerStart) / 1000 : 0;
+  const q = testState.problems[testState.index];
+  testState.answers.push({ problem: q, correct, elapsed });
+  if (!correct) {
+    pushMissed(q, 'test');
+    saveState();
+    updateMissedBtn();
+  }
+  testState.index++;
+  if (testState.index >= testState.problems.length) {
+    finishTest();
+  } else {
+    renderTestQuestion();
+  }
+}
+
+function finishTest() {
+  document.getElementById('testActive').style.display = 'none';
+  document.getElementById('testResults').style.display = '';
+  renderTestResults();
+  saveTestHistoryEntry();
+  renderTestHistory();
+}
+
+/* Saves a completed test's score, breakdown, and full question review to test history. */
+function saveTestHistoryEntry() {
+  const { answers } = testState;
+  const total = answers.length;
+  const correct = answers.filter(a => a.correct).length;
+  const totalTime = answers.reduce((s, a) => s + a.elapsed, 0);
+  const byTopic = {};
+  answers.forEach(a => {
+    const key = a.problem.topicLabel;
+    if (!byTopic[key]) byTopic[key] = { correct: 0, total: 0 };
+    byTopic[key].total++;
+    if (a.correct) byTopic[key].correct++;
+  });
+  state.testHistory.unshift({
+    id: uid(),
+    ts: Date.now(),
+    count: total,
+    difficulty: testDifficulty,
+    correct,
+    total,
+    totalTime,
+    byTopic,
+    answers: answers.map(a => ({ problem: a.problem, correct: a.correct, elapsed: a.elapsed }))
+  });
+  if (state.testHistory.length > 20) state.testHistory.length = 20;
+  saveState();
+}
+function renderTestHistory() {
+  const wrap = document.getElementById('testHistoryList');
+  if (!state.testHistory.length) {
+    wrap.innerHTML = '<div class="hist-empty">No completed tests yet — finish a practice test to see it appear here.</div>';
+    return;
+  }
+  wrap.innerHTML = state.testHistory.map(entry => {
+    const d = new Date(entry.ts);
+    const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const pct = entry.total ? Math.round((entry.correct / entry.total) * 100) : 0;
+    return `<div class="hist-row">
+      <span class="badge ${entry.difficulty === 'mixed' ? '' : entry.difficulty}" style="flex:none;">${entry.difficulty}</span>
+      <span class="hist-mark ${pct >= 70 ? 'right' : 'wrong'}">${entry.correct}/${entry.total}</span>
+      <span class="hist-prompt">${pct}% correct &middot; ${entry.count} questions</span>
+      <span class="hist-ts">${dateStr}</span>
+      <button type="button" class="small ghost" data-review="${entry.id}">Review</button>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('button[data-review]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const entry = state.testHistory.find(e => e.id === btn.dataset.review);
+      if (entry) viewPastTest(entry);
+    });
+  });
+}
+/* Reopens a previously completed test's score breakdown and question review without retaking it. */
+function viewPastTest(entry) {
+  testState = {
+    problems: entry.answers.map(a => a.problem),
+    index: entry.answers.length,
+    answers: entry.answers.map(a => ({ problem: a.problem, correct: a.correct, elapsed: a.elapsed }))
+  };
+  document.getElementById('testSetup').style.display = 'none';
+  document.getElementById('testActive').style.display = 'none';
+  document.getElementById('testResults').style.display = '';
+  renderTestResults();
+}
+
+function renderTestResults() {
+  const { answers } = testState;
+  const total = answers.length;
+  const correct = answers.filter(a => a.correct).length;
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('resultsScoreBig').textContent = `${correct}/${total}`;
+  document.getElementById('resultsScoreSub').textContent = `${pct}% correct`;
+
+  const totalTime = answers.reduce((s, a) => s + a.elapsed, 0);
+  const avgTime = total ? totalTime / total : 0;
+  document.getElementById('resultsMeta').innerHTML = `
+    <div class="stat"><div class="num">${fmtTime(totalTime)}</div><div class="lbl">Total time</div></div>
+    <div class="stat"><div class="num">${fmtTime(avgTime)}</div><div class="lbl">Avg / question</div></div>
+  `;
+
+  const byTopic = {};
+  answers.forEach(a => {
+    const key = a.problem.topicLabel;
+    if (!byTopic[key]) byTopic[key] = { correct: 0, total: 0 };
+    byTopic[key].total++;
+    if (a.correct) byTopic[key].correct++;
+  });
+  const breakdownEl = document.getElementById('resultsBreakdown');
+  breakdownEl.innerHTML = '';
+  Object.entries(byTopic).forEach(([label, v]) => {
+    const row = document.createElement('div');
+    row.className = 'topic-row';
+    const pctW = v.total ? (v.correct / v.total) * 100 : 0;
+    row.innerHTML = `<div class="tname">${label}</div><div class="tbar-track"><div class="tbar-fill" style="width:${pctW}%"></div></div><div class="tfrac">${v.correct}/${v.total}</div>`;
+    breakdownEl.appendChild(row);
+  });
+
+  const listEl = document.getElementById('resultsReviewList');
+  listEl.innerHTML = '';
+  answers.forEach((a, idx) => {
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (a.correct ? 'correct' : 'incorrect');
+    item.innerHTML = `
+      <div class="review-head">
+        <span class="review-mark ${a.correct ? 'correct' : 'incorrect'}">${a.correct ? '✓ Correct' : '✗ Missed'}</span>
+        <span class="badge ${a.problem.difficulty}">${a.problem.difficulty}</span>
+        <span class="badge">${a.problem.topicLabel}</span>
+        <span class="timer">${fmtTime(a.elapsed)}</span>
+      </div>
+      <div class="review-prompt">Q${idx + 1}. ${a.problem.prompt}</div>
+      <div class="review-answer"><span class="albl">Answer:</span>${a.problem.answer}</div>
+      <button class="ghost small" data-idx="${idx}">View full solution</button>
+      <div class="review-steps-container"></div>
+    `;
+    listEl.appendChild(item);
+  });
+  listEl.querySelectorAll('button[data-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      const container = btn.nextElementSibling;
+      if (container.childElementCount === 0) {
+        container.appendChild(buildStepsPanel(answers[idx].problem.steps));
+        btn.textContent = 'Hide solution';
+      } else {
+        const isHidden = container.style.display === 'none';
+        container.style.display = isHidden ? '' : 'none';
+        btn.textContent = isHidden ? 'Hide solution' : 'View full solution';
+      }
+    });
+  });
+}
+
+/* ============================ keyboard shortcuts ============================ */
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const key = e.key.toLowerCase();
+
+  if (mode === 'drill') {
+    if (key === 'h') { e.preventDefault(); showNextHint(); }
+    else if (key === 'a') { e.preventDefault(); revealAnswer(); }
+    else if (key === 'v') { e.preventDefault(); revealSteps(); }
+    else if (key === 'n' || key === 's') { e.preventDefault(); document.getElementById('skipBtn').click(); }
+    else if (key === 'm') { e.preventDefault(); document.getElementById('missedBtn').click(); }
+    else if (e.key === 'ArrowRight' || key === 'y') { if (answerShown) { e.preventDefault(); markResult(true); } }
+    else if (e.key === 'ArrowLeft' || key === 'x') { if (answerShown) { e.preventDefault(); markResult(false); } }
+  } else if (mode === 'test') {
+    if (document.getElementById('testActive').style.display === 'none') return;
+    const revealBtn = document.getElementById('testRevealBtn');
+    const assessVisible = document.getElementById('testAssessArea').style.display !== 'none';
+    if (key === 'a' || key === 'r') { if (!revealBtn.disabled) { e.preventDefault(); revealBtn.click(); } }
+    else if (e.key === 'ArrowRight' || key === 'y') { if (assessVisible) { e.preventDefault(); document.getElementById('testRightBtn').click(); } }
+    else if (e.key === 'ArrowLeft' || key === 'x') { if (assessVisible) { e.preventDefault(); document.getElementById('testWrongBtn').click(); } }
+  }
+});
+
+/* ============================ init ============================ */
+// Restore saved control selections before the first render.
+document.querySelectorAll('#drillDiffRow .diff-btn').forEach(b => {
+  b.classList.toggle('selected', b.dataset.diff === drillDifficulty);
+});
+document.querySelectorAll('#testDiffRow .diff-btn').forEach(b => {
+  b.classList.toggle('selected', b.dataset.diff === testDifficulty);
+});
+document.querySelectorAll('#testCountRow .count-btn').forEach(b => {
+  b.classList.toggle('selected', parseInt(b.dataset.count, 10) === testCount);
+});
+document.getElementById('autoStepsToggle').checked = state.autoSteps;
 
 updateStatsUI();
+renderHistory();
+updateMissedBtn();
+renderTestHistory();
 newProblem();
 </script>
 </body>
