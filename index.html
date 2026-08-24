@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calc 1 Endless Drill</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>
   :root{
     --bg:#0f1220;
@@ -138,6 +138,20 @@
   }
   .problem sup{ font-size:0.68em; }
 
+  .frac{
+    display:inline-flex;
+    flex-direction:column;
+    vertical-align:middle;
+    text-align:center;
+    font-size:0.78em;
+    line-height:1.05;
+    margin:0 1px;
+    position:relative;
+    top:-1px;
+  }
+  .frac .fnum{ border-bottom:1.4px solid currentColor; padding:0 4px 1px; }
+  .frac .fden{ padding:1px 4px 0; }
+
   .hint-area{ margin-top:10px; }
   .hint-box{
     background:rgba(255,180,84,0.08);
@@ -240,8 +254,6 @@
   <footer>Stats reset when you reload the page — it's all in-memory, just for this session's practice run.</footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>
 /* ============================ helpers ============================ */
 function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -252,10 +264,13 @@ function reduceFrac(num, den) {
   const g = gcd(num, den) || 1;
   return [num / g, den / g];
 }
+function fracToHTML(n, d) {
+  return d === 1 ? `${n}` : `<span class="frac"><span class="fnum">${n}</span><span class="fden">${d}</span></span>`;
+}
 function fracDisplay(num, den) {
   let [n, d] = reduceFrac(num, den);
-  if (d === 1) return `${n}`;
-  return `\\frac{${n}}{${d}}`;
+  const sign = n < 0 ? '-' : '';
+  return `${sign}${fracToHTML(Math.abs(n), d)}`;
 }
 function factorFmt(r) { return r >= 0 ? `x - ${r}` : `x + ${-r}`; }
 function formatLinear(a, b) {
@@ -280,7 +295,7 @@ function formatPoly(terms, v = 'x') {
     const sign = t.coef < 0 ? '-' : '+';
     const abscoef = Math.abs(t.coef);
     const coefStr = (abscoef === 1 && t.power !== 0) ? '' : `${abscoef}`;
-    const varStr = t.power === 0 ? '' : (t.power === 1 ? v : `${v}^{${t.power}}`);
+    const varStr = t.power === 0 ? '' : (t.power === 1 ? v : `${v}<sup>${t.power}</sup>`);
     parts.push({ sign, text: coefStr + varStr });
   });
   if (parts.length === 0) return '0';
@@ -302,8 +317,8 @@ function formatFracPoly(fracTerms, v = 'x') {
     if (n === 0) return;
     const sign = n < 0 ? '-' : '+';
     n = Math.abs(n);
-    const coefHTML = (n === 1 && d === 1 && t.power !== 0) ? '' : fracDisplay(n, d);
-    const varStr = t.power === 0 ? '' : (t.power === 1 ? v : `${v}^{${t.power}}`);
+    const coefHTML = (n === 1 && d === 1 && t.power !== 0) ? '' : fracToHTML(n, d);
+    const varStr = t.power === 0 ? '' : (t.power === 1 ? v : `${v}<sup>${t.power}</sup>`);
     parts.push({ sign, text: coefHTML + varStr });
   });
   if (parts.length === 0) return '0';
@@ -320,28 +335,28 @@ function makeFactor() {
     const c = randInt(1, 5) * randChoice([1, -1]);
     const cAbs = Math.abs(c);
     const cSign = c < 0 ? '-' : '';
-    const str = `${cSign}${cAbs === 1 ? '' : cAbs}${n === 1 ? 'x' : `x^{${n}}`}`;
+    const str = `${cSign}${cAbs === 1 ? '' : cAbs}${n === 1 ? 'x' : `x<sup>${n}</sup>`}`;
     const dcoef = c * n, dpow = n - 1;
     const dAbs = Math.abs(dcoef), dSign = dcoef < 0 ? '-' : '';
-    const varp = dpow === 0 ? '' : (dpow === 1 ? 'x' : `x^{${dpow}}`);
+    const varp = dpow === 0 ? '' : (dpow === 1 ? 'x' : `x<sup>${dpow}</sup>`);
     const dstr = `${dSign}${(dAbs === 1 && varp) ? '' : dAbs}${varp}`;
     return { str, dstr };
   }
   if (kind === 'sin') {
     const k = randInt(1, 4);
-    const str = k === 1 ? '\\sin(x)' : `\\sin(${k}x)`;
-    const dstr = k === 1 ? '\\cos(x)' : `${k}\\cos(${k}x)`;
+    const str = k === 1 ? 'sin(x)' : `sin(${k}x)`;
+    const dstr = k === 1 ? 'cos(x)' : `${k}cos(${k}x)`;
     return { str, dstr };
   }
   if (kind === 'cos') {
     const k = randInt(1, 4);
-    const str = k === 1 ? '\\cos(x)' : `\\cos(${k}x)`;
-    const dstr = k === 1 ? '-\\sin(x)' : `-${k}\\sin(${k}x)`;
+    const str = k === 1 ? 'cos(x)' : `cos(${k}x)`;
+    const dstr = k === 1 ? '-sin(x)' : `-${k}sin(${k}x)`;
     return { str, dstr };
   }
   const k = randInt(1, 3);
-  const str = k === 1 ? 'e^{x}' : `e^{${k}x}`;
-  const dstr = k === 1 ? 'e^{x}' : `${k}e^{${k}x}`;
+  const str = k === 1 ? 'e<sup>x</sup>' : `e<sup>${k}x</sup>`;
+  const dstr = k === 1 ? 'e<sup>x</sup>' : `${k}e<sup>${k}x</sup>`;
   return { str, dstr };
 }
 
@@ -352,7 +367,7 @@ function genLimitDirect() {
   const val = evalPoly(terms, c0);
   return {
     category: 'Limits',
-    prompt: `Evaluate: $$\\lim_{x \\to ${c0}} \\left[ ${formatPoly(terms)} \\right]$$`,
+    prompt: `Evaluate:<br>lim<sub>x&rarr;${c0}</sub> [ ${formatPoly(terms)} ]`,
     hints: [
       'This function is a polynomial — polynomials are continuous everywhere.',
       'Since there is no division or discontinuity to worry about, direct substitution works here.',
@@ -369,7 +384,7 @@ function genLimitFactor() {
   const ans = r1 - r2;
   return {
     category: 'Limits',
-    prompt: `Evaluate: $$\\lim_{x \\to ${r1}} \\frac{${formatPoly(numTerms)}}{${factorFmt(r1)}}$$`,
+    prompt: `Evaluate:<br>lim<sub>x&rarr;${r1}</sub> [ (${formatPoly(numTerms)}) / (${factorFmt(r1)}) ]`,
     hints: [
       `Try plugging in x = ${r1} directly — you should get the indeterminate form 0/0.`,
       'Since it is 0/0, factor the numerator to find a factor in common with the denominator.',
@@ -387,14 +402,14 @@ function genLimitInfinity() {
   let answer;
   if (n < m) answer = '0';
   else if (n === m) answer = fracDisplay(a, b);
-  else answer = `${(a / b) > 0 ? '+' : '-'}\\infty \\text{ (limit does not exist as a finite number)}`;
+  else answer = `${(a / b) > 0 ? '+' : '-'}&infin; (limit does not exist as a finite number)`;
   return {
     category: 'Limits',
-    prompt: `Evaluate: $$\\lim_{x \\to \\infty} \\frac{${formatPoly(numTerms)}}{${formatPoly(denTerms)}}$$`,
+    prompt: `Evaluate:<br>lim<sub>x&rarr;&infin;</sub> [ (${formatPoly(numTerms)}) / (${formatPoly(denTerms)}) ]`,
     hints: [
       'Compare the degree of the numerator to the degree of the denominator.',
-      'If the degrees are equal, the limit is the ratio of the leading coefficients. If the denominator has the larger degree, the limit is 0. If the numerator has the larger degree, the limit is ±∞.',
-      'Divide every term (top and bottom) by $x$ raised to the highest power appearing in the denominator, then let $x$ go to infinity.'
+      'If the degrees are equal, the limit is the ratio of the leading coefficients. If the denominator has the larger degree, the limit is 0. If the numerator has the larger degree, the limit is infinite.',
+      'Divide every term (top and bottom) by x raised to the highest power appearing in the denominator, then let x go to infinity.'
     ],
     answer
   };
@@ -405,22 +420,22 @@ function genLimitTrig() {
   if (type === 'sin') {
     return {
       category: 'Limits',
-      prompt: `Evaluate: $$\\lim_{x \\to 0} \\frac{\\sin(${k}x)}{x}$$`,
+      prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ sin(${k}x) / x ]`,
       hints: [
-        'Recall the special trig limit: $\\lim_{x \\to 0} \\frac{\\sin(x)}{x} = 1$.',
-        `Rewrite $\\frac{\\sin(${k}x)}{x}$ so it has the form $\\frac{\\sin(${k}x)}{${k}x}$ — you'll need to account for a missing factor of ${k}.`,
-        `Multiply and divide by ${k}: $${k} \\cdot \\frac{\\sin(${k}x)}{${k}x}$. As $x \\to 0$, the fraction approaches 1.`
+        'Recall the special trig limit: lim(x&rarr;0) sin(x)/x = 1.',
+        `Rewrite sin(${k}x)/x so it has the form sin(${k}x)/(${k}x) — you'll need to account for a missing factor of ${k}.`,
+        `Multiply and divide by ${k}: ${k} &middot; [sin(${k}x)/(${k}x)]. As x&rarr;0, the bracketed part &rarr; 1.`
       ],
       answer: `${k}`
     };
   }
   return {
     category: 'Limits',
-    prompt: `Evaluate: $$\\lim_{x \\to 0} \\frac{1 - \\cos(${k}x)}{x^{2}}$$`,
+    prompt: `Evaluate:<br>lim<sub>x&rarr;0</sub> [ (1 - cos(${k}x)) / x<sup>2</sup> ]`,
     hints: [
-      'Recall the special trig limit: $\\lim_{x \\to 0} \\frac{1 - \\cos(x)}{x^2} = \\frac{1}{2}$.',
-      `Rewrite the expression in terms of $(${k}x)$ instead of $x$, and track the extra factors carefully.`,
-      `$\\frac{1 - \\cos(${k}x)}{x^2} = ${k}^2 \\cdot \\frac{1 - \\cos(${k}x)}{(${k}x)^2}$. As $x \\to 0$ the fraction approaches $\\frac{1}{2}$, giving $\\frac{${k}^2}{2}$.`
+      'Recall the special trig limit: lim(x&rarr;0) (1 - cos(x))/x² = 1/2.',
+      `Rewrite the expression in terms of (${k}x) instead of x, and track the extra factors carefully.`,
+      `(1 - cos(${k}x))/x² = ${k}² &middot; [(1-cos(${k}x))/(${k}x)²]. As x&rarr;0 the bracket &rarr; 1/2, giving ${k}²/2.`
     ],
     answer: fracDisplay(k * k, 2)
   };
@@ -432,40 +447,40 @@ function genDerivPower() {
   const terms = randPoly(deg, 6);
   const dterms = diffPolyTerms(terms);
   return {
-    category: 'Derivatives · Power Rule',
-    prompt: `Differentiate: $$f(x) = ${formatPoly(terms)}$$`,
+    category: 'Derivatives &middot; Power Rule',
+    prompt: `Differentiate:<br>f(x) = ${formatPoly(terms)}`,
     hints: [
-      'Apply the power rule to each term separately: $\\frac{d}{dx}[ax^n] = nax^{n-1}$.',
+      'Apply the power rule to each term separately: d/dx[a&middot;x<sup>n</sup>] = n&middot;a&middot;x<sup>n-1</sup>.',
       'The derivative of a constant term is 0.',
       'Multiply each coefficient by its exponent, then reduce the exponent by 1, term by term.'
     ],
-    answer: `$$f'(x) = ${formatPoly(dterms)}$$`
+    answer: `f&prime;(x) = ${formatPoly(dterms)}`
   };
 }
 function genDerivProduct() {
   const u = makeFactor(), v = makeFactor();
   return {
-    category: 'Derivatives · Product Rule',
-    prompt: `Differentiate: $$f(x) = (${u.str})(${v.str})$$`,
+    category: 'Derivatives &middot; Product Rule',
+    prompt: `Differentiate:<br>f(x) = (${u.str}) &middot; (${v.str})`,
     hints: [
-      'Identify the two factors being multiplied: call them $u(x)$ and $v(x)$.',
-      'Recall the product rule: $(uv)\\' = u\\'v + uv\\'$.',
-      `Differentiate each factor: $u\\' = ${u.dstr}$, $v\\' = ${v.dstr}$. Combine using the formula — you don't need to simplify further.`
+      'Identify the two factors being multiplied: call them u(x) and v(x).',
+      'Recall the product rule: (uv)&prime; = u&prime;v + uv&prime;.',
+      `Differentiate each factor: u&prime;(x) = ${u.dstr}, v&prime;(x) = ${v.dstr}. Combine using the formula — you don't need to simplify further.`
     ],
-    answer: `$$f'(x) = (${u.dstr})(${v.str}) + (${u.str})(${v.dstr})$$`
+    answer: `f&prime;(x) = (${u.dstr})(${v.str}) + (${u.str})(${v.dstr})`
   };
 }
 function genDerivQuotient() {
   const u = makeFactor(), v = makeFactor();
   return {
-    category: 'Derivatives · Quotient Rule',
-    prompt: `Differentiate: $$f(x) = \\frac{${u.str}}{${v.str}}$$`,
+    category: 'Derivatives &middot; Quotient Rule',
+    prompt: `Differentiate:<br>f(x) = (${u.str}) / (${v.str})`,
     hints: [
       'This is a quotient of two functions — use the quotient rule.',
-      'Recall: $\\left(\\frac{u}{v}\\right)\\' = \\frac{u\\'v - uv\\'}{v^2}$.',
-      `Compute $u\\' = ${u.dstr}$ and $v\\' = ${v.dstr}$, then plug into the formula. Leave $v^2$ in the denominator — no need to simplify.`
+      'Recall: (u/v)&prime; = (u&prime;v - uv&prime;) / v².',
+      `Compute u&prime; = ${u.dstr} and v&prime; = ${v.dstr}, then plug into the formula. Leave v² in the denominator — no need to simplify.`
     ],
-    answer: `$$f'(x) = \\frac{(${u.dstr})(${v.str}) - (${u.str})(${v.dstr})}{(${v.str})^2}$$`
+    answer: `f&prime;(x) = [ (${u.dstr})(${v.str}) - (${u.str})(${v.dstr}) ] / (${v.str})²`
   };
 }
 function genDerivChain() {
@@ -476,36 +491,36 @@ function genDerivChain() {
   let promptExpr, dstr;
   if (outer === 'power') {
     const n = randInt(2, 5);
-    promptExpr = `(${inner})^{${n}}`;
+    promptExpr = `(${inner})<sup>${n}</sup>`;
     const coef = n * a;
     const coefStr = coef === 1 ? '' : coef === -1 ? '-' : `${coef}`;
-    dstr = `${coefStr}(${inner})^{${n - 1}}`;
+    dstr = `${coefStr}(${inner})<sup>${n - 1}</sup>`;
   } else if (outer === 'sin') {
-    promptExpr = `\\sin(${inner})`;
+    promptExpr = `sin(${inner})`;
     const coefStr = a === 1 ? '' : a === -1 ? '-' : `${a}`;
-    dstr = `${coefStr}\\cos(${inner})`;
+    dstr = `${coefStr}cos(${inner})`;
   } else if (outer === 'cos') {
-    promptExpr = `\\cos(${inner})`;
+    promptExpr = `cos(${inner})`;
     const coef = -a;
     const coefStr = coef === 1 ? '' : coef === -1 ? '-' : `${coef}`;
-    dstr = `${coefStr}\\sin(${inner})`;
+    dstr = `${coefStr}sin(${inner})`;
   } else if (outer === 'exp') {
-    promptExpr = `e^{${inner}}`;
+    promptExpr = `e<sup>${inner}</sup>`;
     const coefStr = a === 1 ? '' : a === -1 ? '-' : `${a}`;
-    dstr = `${coefStr}e^{${inner}}`;
+    dstr = `${coefStr}e<sup>${inner}</sup>`;
   } else {
-    promptExpr = `\\ln(${inner})`;
-    dstr = `\\frac{${a}}{${inner}}`;
+    promptExpr = `ln(${inner})`;
+    dstr = `${a} / (${inner})`;
   }
   return {
-    category: 'Derivatives · Chain Rule',
-    prompt: `Differentiate: $$f(x) = ${promptExpr}$$`,
+    category: 'Derivatives &middot; Chain Rule',
+    prompt: `Differentiate:<br>f(x) = ${promptExpr}`,
     hints: [
       'This is a composite function (a function inside another function) — use the chain rule.',
-      'Recall: $\\frac{d}{dx}[f(g(x))] = f\\'(g(x)) \\cdot g\\'(x)$. Identify the outer function and the inner function $g(x)$.',
-      `The inner function is $g(x) = ${inner}$, so $g\\'(x) = ${a}$. Differentiate the outer function with respect to its argument, then multiply by $g\\'(x) = ${a}$.`
+      'Recall: d/dx[f(g(x))] = f&prime;(g(x)) &middot; g&prime;(x). Identify the outer function and the inner function g(x).',
+      `The inner function is g(x) = ${inner}, so g&prime;(x) = ${a}. Differentiate the outer function with respect to its argument, then multiply by g&prime;(x) = ${a}.`
     ],
-    answer: `$$f'(x) = ${dstr}$$`
+    answer: `f&prime;(x) = ${dstr}`
   };
 }
 
@@ -516,48 +531,48 @@ function genImplicit() {
   if (type === 'circle') {
     return {
       category: 'Implicit Differentiation',
-      prompt: `Find $\\frac{dy}{dx}$: $$x^2 + y^2 = ${k}$$`,
+      prompt: `Find dy/dx:<br>x² + y² = ${k}`,
       hints: [
-        'Differentiate both sides with respect to $x$, remembering that $y$ is a function of $x$.',
-        '$\\frac{d}{dx}[y^2] = 2y \\frac{dy}{dx}$, by the chain rule.',
-        'You get $2x + 2y\\frac{dy}{dx} = 0$. Solve for $\\frac{dy}{dx}$.'
+        'Differentiate both sides with respect to x, remembering that y is a function of x.',
+        'd/dx[y²] = 2y &middot; (dy/dx), by the chain rule.',
+        'You get 2x + 2y(dy/dx) = 0. Solve for dy/dx.'
       ],
-      answer: `$$\\frac{dy}{dx} = -\\frac{x}{y}$$`
+      answer: `dy/dx = -x/y`
     };
   }
   if (type === 'cubic') {
     return {
       category: 'Implicit Differentiation',
-      prompt: `Find $\\frac{dy}{dx}$: $$x^3 + y^3 = ${k}$$`,
+      prompt: `Find dy/dx:<br>x³ + y³ = ${k}`,
       hints: [
-        'Differentiate both sides with respect to $x$, remembering that $y$ is a function of $x$.',
-        '$\\frac{d}{dx}[y^3] = 3y^2 \\frac{dy}{dx}$, by the chain rule.',
-        'You get $3x^2 + 3y^2\\frac{dy}{dx} = 0$. Solve for $\\frac{dy}{dx}$.'
+        'Differentiate both sides with respect to x, remembering that y is a function of x.',
+        'd/dx[y³] = 3y² &middot; (dy/dx), by the chain rule.',
+        'You get 3x² + 3y²(dy/dx) = 0. Solve for dy/dx.'
       ],
-      answer: `$$\\frac{dy}{dx} = -\\frac{x^2}{y^2}$$`
+      answer: `dy/dx = -x²/y²`
     };
   }
   if (type === 'xy') {
     return {
       category: 'Implicit Differentiation',
-      prompt: `Find $\\frac{dy}{dx}$: $$xy = ${k}$$`,
+      prompt: `Find dy/dx:<br>xy = ${k}`,
       hints: [
-        'The left side is a product of $x$ and $y$ — use the product rule.',
-        '$\\frac{d}{dx}[xy] = x\\frac{dy}{dx} + y$.',
-        'You get $x\\frac{dy}{dx} + y = 0$. Solve for $\\frac{dy}{dx}$.'
+        'The left side is a product of x and y — use the product rule.',
+        'd/dx[xy] = x(dy/dx) + y.',
+        'You get x(dy/dx) + y = 0. Solve for dy/dx.'
       ],
-      answer: `$$\\frac{dy}{dx} = -\\frac{y}{x}$$`
+      answer: `dy/dx = -y/x`
     };
   }
   return {
     category: 'Implicit Differentiation',
-    prompt: `Find $\\frac{dy}{dx}$: $$x^2y + y^3 = ${k}$$`,
+    prompt: `Find dy/dx:<br>x²y + y³ = ${k}`,
     hints: [
-      'The first term $x^2y$ is a product — you will need both the product rule and the chain rule.',
-      '$\\frac{d}{dx}[x^2y] = 2xy + x^2\\frac{dy}{dx}$, and $\\frac{d}{dx}[y^3] = 3y^2\\frac{dy}{dx}$.',
-      'You get $2xy + x^2\\frac{dy}{dx} + 3y^2\\frac{dy}{dx} = 0$. Group the $\\frac{dy}{dx}$ terms and solve.'
+      'The first term x²y is a product — you will need both the product rule and the chain rule.',
+      'd/dx[x²y] = 2xy + x²(dy/dx), and d/dx[y³] = 3y²(dy/dx).',
+      'You get 2xy + x²(dy/dx) + 3y²(dy/dx) = 0. Group the dy/dx terms and solve.'
     ],
-    answer: `$$\\frac{dy}{dx} = -\\frac{2xy}{x^2 + 3y^2}$$`
+    answer: `dy/dx = -2xy / (x² + 3y²)`
   };
 }
 
@@ -572,11 +587,11 @@ function genRRLadder() {
     category: 'Related Rates',
     prompt: `A ${L}-ft ladder leans against a wall. The bottom slides away from the wall at ${dxdt} ft/s. How fast is the top of the ladder sliding down the wall when the bottom is ${x0} ft from the wall?`,
     hints: [
-      'Draw a right triangle: $x$ = distance of the bottom from the wall, $y$ = height of the top on the wall. The ladder is the hypotenuse.',
-      `Write $x^2 + y^2 = L^2$ (here $L = ${L}$), then differentiate both sides with respect to time $t$.`,
-      `You get $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$, so $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$. First find $y$ when $x = ${x0}$ using the Pythagorean theorem, then plug in.`
+      'Draw a right triangle: x = distance of the bottom from the wall, y = height of the top on the wall. The ladder is the hypotenuse.',
+      `Write x² + y² = L² (here L = ${L}), then differentiate both sides with respect to time t.`,
+      `You get 2x(dx/dt) + 2y(dy/dt) = 0, so dy/dt = -(x/y)(dx/dt). First find y when x = ${x0} using the Pythagorean theorem, then plug in.`
     ],
-    answer: `$$\\frac{dy}{dt} \\approx -${dydt.toFixed(2)} \\text{ ft/s}$$`
+    answer: `dy/dt &asymp; -${dydt.toFixed(2)} ft/s (height decreasing at about ${dydt.toFixed(2)} ft/s)`
   };
 }
 function genRRBalloon() {
@@ -587,11 +602,11 @@ function genRRBalloon() {
     category: 'Related Rates',
     prompt: `A spherical balloon is inflated at a rate of ${dVdt} cm³/s. How fast is the radius increasing when the radius is ${r0} cm?`,
     hints: [
-      'Recall the volume of a sphere: $V = \\frac{4}{3}\\pi r^3$.',
-      'Differentiate both sides with respect to $t$: $\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}$.',
-      `Solve for $\\frac{dr}{dt} = \\frac{dV/dt}{4\\pi r^2}$, then plug in $\\frac{dV}{dt} = ${dVdt}$ and $r = ${r0}$.`
+      'Recall the volume of a sphere: V = (4/3)&pi;r³.',
+      'Differentiate both sides with respect to t: dV/dt = 4&pi;r²(dr/dt).',
+      `Solve for dr/dt = (dV/dt) / (4&pi;r²), then plug in dV/dt = ${dVdt} and r = ${r0}.`
     ],
-    answer: `$$\\frac{dr}{dt} \\approx ${drdt.toFixed(4)} \\text{ cm/s}$$`
+    answer: `dr/dt &asymp; ${drdt.toFixed(4)} cm/s`
   };
 }
 function genRRShadow() {
@@ -603,11 +618,11 @@ function genRRShadow() {
     category: 'Related Rates',
     prompt: `A street light is ${H} ft tall. A person ${h} ft tall walks away from the pole at ${v} ft/s. How fast is the tip of the person's shadow moving (away from the pole)?`,
     hints: [
-      'Let $x$ = distance of the person from the pole, and $s$ = length of the shadow. Use similar triangles to relate $x$, $s$, $H$, and $h$.',
-      `Similar triangles give $\\frac{H}{x+s} = \\frac{h}{s}$, so $s = \\frac{hx}{H-h}$. The tip of the shadow is at distance $x + s$ from the pole.`,
-      `Differentiate $x + s$ with respect to $t$. It simplifies to $\\frac{dx}{dt} \\cdot \\frac{H}{H-h}$, a constant — independent of $x$. Plug in $H = ${H}$, $h = ${h}$, $\\frac{dx}{dt} = ${v}$.`
+      'Let x = distance of the person from the pole, and s = length of the shadow. Use similar triangles to relate x, s, H, and h.',
+      `Similar triangles give H/(x+s) = h/s, so s = hx/(H-h). The tip of the shadow is at distance x + s from the pole.`,
+      `Differentiate x + s with respect to t. It simplifies to (dx/dt)&middot;H/(H-h), a constant — independent of x. Plug in H = ${H}, h = ${h}, dx/dt = ${v}.`
     ],
-    answer: `Tip of shadow moves at $\\approx ${tipRate.toFixed(2)}$ ft/s (constant)`
+    answer: `Tip of shadow moves at &asymp; ${tipRate.toFixed(2)} ft/s (constant — doesn't depend on distance from the pole)`
   };
 }
 
@@ -620,11 +635,11 @@ function genOptFence() {
     category: 'Optimization',
     prompt: `A farmer has ${P} ft of fencing to enclose a rectangular field bordering a straight river (no fence needed along the river). What is the maximum possible area?`,
     hints: [
-      `Let $x$ = the side parallel to the river, $y$ = each of the two sides perpendicular to it. Fencing constraint: $x + 2y = ${P}$.`,
-      `Write area as a function of one variable: $A(y) = xy = (${P} - 2y)y$. Take the derivative and set it to 0.`,
-      `Solve $A'(y) = ${P} - 4y = 0$ for $y$, then find $x$, then compute $A = xy$.`
+      `Let x = the side parallel to the river, y = each of the two sides perpendicular to it. Fencing constraint: x + 2y = ${P}.`,
+      `Write area as a function of one variable: A(y) = xy = (${P} - 2y)y. Take the derivative and set it to 0.`,
+      `Solve A&prime;(y) = ${P} - 4y = 0 for y, then find x, then compute A = xy.`
     ],
-    answer: `Maximum area $\\approx ${maxArea.toFixed(2)}$ sq ft`
+    answer: `Maximum area &asymp; ${maxArea.toFixed(2)} sq ft (dimensions: ${x.toFixed(2)} ft &times; ${y.toFixed(2)} ft)`
   };
 }
 function genOptBox() {
@@ -633,13 +648,13 @@ function genOptBox() {
   const maxVol = x * Math.pow(S - 2 * x, 2);
   return {
     category: 'Optimization',
-    prompt: `An open-top box is made by cutting equal squares of side $x$ from each corner of a ${S} in × ${S} in square sheet of cardboard, then folding up the sides. What value of $x$ maximizes the volume?`,
+    prompt: `An open-top box is made by cutting equal squares of side x from each corner of a ${S} in &times; ${S} in square sheet of cardboard, then folding up the sides. What value of x maximizes the box's volume?`,
     hints: [
-      'After folding, the base is a square of side $(S - 2x)$ and the height is $x$. Volume: $V(x) = x(S - 2x)^2$.',
-      "Take the derivative $V'(x)$ using the product rule (with the chain rule on $(S-2x)^2$), then set it equal to 0.",
-      `$V'(x)$ factors as $(S - 2x)(S - 6x) = 0$. Since $x = S/2$ gives zero volume, the maximizing value is $x = S/6$. Plug in $S = ${S}$.`
+      'After folding, the base is a square of side (S - 2x) and the height is x. Volume: V(x) = x(S - 2x)².',
+      "Take the derivative V'(x) using the product rule (with the chain rule on (S-2x)²), then set it equal to 0.",
+      `V&prime;(x) factors as (S - 2x)(S - 6x) = 0. Since x = S/2 gives zero volume, the maximizing value is x = S/6. Plug in S = ${S}.`
     ],
-    answer: `$x \\approx ${x.toFixed(2)}$ in (max volume $\\approx ${maxVol.toFixed(2)}$ in³)`
+    answer: `x &asymp; ${x.toFixed(2)} in (maximum volume &asymp; ${maxVol.toFixed(2)} in³)`
   };
 }
 
@@ -651,13 +666,13 @@ function genIntegralPower() {
   const fterms = integratePolyTerms(terms);
   return {
     category: 'Integrals',
-    prompt: `Find the indefinite integral: $$\\int \\left( ${formatPoly(terms)} \\right) dx$$`,
+    prompt: `Find the indefinite integral:<br>&int; ( ${formatPoly(terms)} ) dx`,
     hints: [
-      'Apply the power rule for integration to each term: $\\int x^n dx = \\frac{x^{n+1}}{n+1} + C$.',
+      'Apply the power rule for integration to each term: &int;x<sup>n</sup>dx = x<sup>n+1</sup>/(n+1) + C.',
       'Integrate term by term.',
-      "Divide each coefficient by the new exponent (old exponent + 1), and don't forget $+ C$ at the end."
+      "Divide each coefficient by the new exponent (old exponent + 1), and don't forget + C at the end."
     ],
-    answer: `$$${formatFracPoly(fterms)} + C$$`
+    answer: `${formatFracPoly(fterms)} + C`
   };
 }
 function genIntegralDefinite() {
@@ -678,13 +693,13 @@ function genIntegralDefinite() {
   const decimal = rn / rd;
   return {
     category: 'Integrals',
-    prompt: `Evaluate: $$\\int_${a}^${b} \\left( ${formatPoly(terms)} \\right) dx$$`,
+    prompt: `Evaluate:<br>&int;<sub>${a}</sub><sup>${b}</sup> ( ${formatPoly(terms)} ) dx`,
     hints: [
-      'First find the antiderivative $F(x)$ using the power rule for integration.',
-      'Apply the Fundamental Theorem of Calculus: the definite integral equals $F(b) - F(a)$.',
-      `Evaluate $F(x)$ at the upper bound $x = ${b}$ and the lower bound $x = ${a}$, then subtract.`
+      'First find the antiderivative F(x) using the power rule for integration.',
+      'Apply the Fundamental Theorem of Calculus: the definite integral equals F(b) - F(a).',
+      `Evaluate F(x) at the upper bound x = ${b} and the lower bound x = ${a}, then subtract.`
     ],
-    answer: rd === 1 ? `${rn}` : `${fracDisplay(rn, rd)} \\approx ${decimal.toFixed(3)}`
+    answer: rd === 1 ? `${rn}` : `${fracDisplay(rn, rd)} &asymp; ${decimal.toFixed(3)}`
   };
 }
 function genIntegralUSub() {
@@ -695,17 +710,17 @@ function genIntegralUSub() {
   const inner = formatLinear(c, d);
   const newN = n + 1;
   const [rn, rd] = reduceFrac(a, c * newN);
-  const coefDisp = fracDisplay(rn, rd);
+  const coefDisp = (Math.abs(rn) === 1 && rd === 1) ? (rn < 0 ? '-' : '') : `(${fracDisplay(rn, rd)})`;
   const aDisp = Math.abs(a) === 1 ? (a < 0 ? '-' : '') : `${a}`;
   return {
     category: 'Integrals',
-    prompt: `Find the indefinite integral: $$\\int ${aDisp}(${inner})^{${n}} dx$$`,
+    prompt: `Find the indefinite integral:<br>&int; ${aDisp}(${inner})<sup>${n}</sup> dx`,
     hints: [
-      'This has a composite structure — try $u$-substitution with $u$ = the inner linear expression.',
-      `Let $u = ${inner}$. Then $du = ${c} dx$, so $dx = \\frac{du}{${c}}$.`,
-      `Rewrite in terms of $u$, integrate using the power rule, substitute back, and add $+ C$. Result: $${coefDisp}(${inner})^{${newN}} + C$.`
+      'This has a composite structure — try u-substitution with u = the inner linear expression.',
+      `Let u = ${inner}. Then du = ${c} dx, so dx = du/${c}.`,
+      `Rewrite in terms of u, integrate using the power rule, substitute back, and add + C. Result: ${coefDisp}(${inner})<sup>${newN}</sup> + C.`
     ],
-    answer: `$$${coefDisp}(${inner})^{${newN}} + C$$`
+    answer: `${coefDisp}(${inner})<sup>${newN}</sup> + C`
   };
 }
 
@@ -772,15 +787,6 @@ function stopTimer() {
   return timerStart ? (Date.now() - timerStart) / 1000 : 0;
 }
 
-function renderMath() {
-  renderMathInElement(document.body, {
-    delimiters: [
-      {left: '$$', right: '$$', display: true},
-      {left: '$', right: '$', display: false}
-    ]
-  });
-}
-
 function newProblem() {
   const pool = activeGenerators();
   const gen = randChoice(pool);
@@ -788,7 +794,7 @@ function newProblem() {
   hintsShown = 0;
   answerShown = false;
 
-  document.getElementById('catBadge').textContent = current.category.replace(/·/g, '·');
+  document.getElementById('catBadge').textContent = current.category.replace(/&middot;/g, '·');
   document.getElementById('problemText').innerHTML = current.prompt;
   document.getElementById('hintArea').innerHTML = '';
   document.getElementById('assessArea').style.display = 'none';
@@ -799,7 +805,6 @@ function newProblem() {
   document.getElementById('answerBtn').disabled = false;
   document.getElementById('answerBtn').textContent = 'Show Answer';
 
-  renderMath();
   startTimer();
 }
 
@@ -809,7 +814,6 @@ function showNextHint() {
   box.className = 'hint-box';
   box.innerHTML = `<span class="hnum">Hint ${hintsShown + 1}:</span>${current.hints[hintsShown]}`;
   document.getElementById('hintArea').appendChild(box);
-  renderMath();
   hintsShown++;
   const hintBtn = document.getElementById('hintBtn');
   if (hintsShown >= current.hints.length) {
@@ -827,7 +831,6 @@ function revealAnswer() {
   box.className = 'answer-box';
   box.innerHTML = `<span class="albl">Answer:</span>${current.answer}`;
   document.getElementById('hintArea').appendChild(box);
-  renderMath();
   document.getElementById('answerBtn').disabled = true;
   document.getElementById('answerBtn').textContent = 'Answer shown';
   document.getElementById('assessArea').style.display = 'flex';
